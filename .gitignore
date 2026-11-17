@@ -10,6 +10,7 @@
 !APPEND_SYSTEM.md
 !settings.json
 !models.json
+!/mcp.json
 !pstack-models.json
 !keybindings.json
 

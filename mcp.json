@@ -1,0 +1,30 @@
+{
+  "mcpServers": {
+    "windows-desktop": {
+      "description": "Use Cua for requested Windows desktop tasks on syzomhq. Prefer background window actions. Ask before taking focus or replacing the clipboard.",
+      "command": "ssh",
+      "args": [
+        "-T",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "IdentitiesOnly=yes",
+        "-o",
+        "StrictHostKeyChecking=yes",
+        "-o",
+        "ConnectTimeout=5",
+        "-i",
+        "~/.ssh/cua_syzomhq",
+        "syzom@100.73.220.68",
+        "cua-driver"
+      ]
+    },
+    "browse": {
+      "description": "Use Browse for requested actions in a paired personal browser. Stay in the intended tab and browser. If unavailable, do not switch to desktop control without asking.",
+      "command": "~/.local/bin/browse",
+      "args": [
+        "mcp"
+      ]
+    }
+  }
+}
