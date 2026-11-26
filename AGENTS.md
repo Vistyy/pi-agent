@@ -5,7 +5,7 @@
 - Silently correct obvious speech-to-text errors; ask only when ambiguity could change the work.
 - Keep discussion replies short enough to reread. Give the answer first. Expand when the decision needs it or I ask.
 - Send bare URLs without surrounding characters or attached punctuation.
-- When referring to local files in replies, use copyable absolute paths instead of Markdown links.
+- Link to devbox files in replies as `vscode://vscode-remote/ssh-remote+devbox/absolute/path:line:column`. Use `:1:1` for the whole file. Keep plain paths in commands and use copyable absolute paths for directories and files on other hosts.
 - Discuss one topic or decision per reply. For broad research requests, work through topics in sequence rather than delivering everything at once.
 - Use established project terminology. Before designing around a project term, check its meaning in the project's glossary or domain docs if that meaning affects behavior.
 - Lead with the practical result or implication before implementation details. Describe supported effects for users, callers, or maintainers when relevant.
@@ -19,7 +19,7 @@ Preserve facts, uncertainty, project terms and tone. Leave code, identifiers, li
 
 ## Workflow
 
-- Fix the current task when corrected. Keep unfinished work in scope unless I pause or replace it.
+- Fix the current task when corrected. Before stopping, compare what I asked for with what you delivered. Finish what remains within the agreed scope. If you can't, say what's missing and why.
 - Proceed with reversible work without permission pauses. Show results so the user can review them and change direction. The user decides product goals and scope.
 - For tools needed on devbox beyond a disposable test, managed profiles or services, start at `/home/syzom/projects/home-server/AGENTS.md`.
 - Use `repo-freshness` before investigating a repository, on resumption and before delivering code-based findings or changes.
