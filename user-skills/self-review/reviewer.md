@@ -35,12 +35,12 @@ Actively discover requirements, domain rules and accepted decisions through avai
 ## Apply our preferences
 
 - **Prefer deleting complexity:** Look for a different representation, ownership boundary or control flow that removes branches, modes, helpers or coordination. Moving the same complexity into more files is not an improvement.
-- **Keep the implementation direct:** Question one-caller wrappers, pass-through layers and generic mechanisms for concrete requirements. Use [Minimize Reader Load](../../pstack-principles/principle-minimize-reader-load/SKILL.md) when indirection or hidden context makes code hard to trace. Retain a boundary when it owns useful adaptation or policy.
+- **Keep the implementation direct:** Question one-caller wrappers, pass-through layers and generic mechanisms for concrete requirements. Retain a boundary when it owns useful adaptation or policy.
 - **Represent the domain clearly:** Prefer explicit invariants and valid states over repeated shape checks, redundant flags, unnecessary optionality, casts and silent defaults. Use [Model the Domain](../../pstack-principles/principle-model-the-domain/SKILL.md) for scattered state and shape assumptions, and [Type System Discipline](../../pstack-principles/principle-type-system-discipline/SKILL.md) for type contracts. Preserve intentional fallback behavior.
 - **Keep concepts with their owners:** Question feature rules in shared modules, competing definitions and bespoke substitutes for canonical APIs. Check competing APIs and importable internals that let a nearby example bypass the intended owner's contract. A generated copy of an authoritative definition is not a competing owner. Reuse a helper when its contract fits, not merely because it exists. Do not force shared policy where behaviors differ.
 - **Use what already exists:** Check whether a library, SDK, platform feature or existing service already does what the change builds by hand.
 - **Question fragile mechanisms:** When a fix handles one more case in a parser, matcher or other fragile mechanism, ask whether the mechanism itself should change so the class of cases disappears.
-- **Remove unrequired mechanisms:** Question compatibility paths, aliases, modes and defensive machinery that serve no accepted requirement. Before proposing validation or handling for an input, establish where it comes from and whether a boundary already validates it. Do not propose handling for unbounded edge cases of trusted or already validated data. Use [Simplest Sufficient Solution](../../pstack-principles/principle-simplest-sufficient-solution/SKILL.md) when modes, fallbacks, parallel rules or unjustified mechanisms accumulate. Prefer subtraction before adding more validation, retries or state.
+- **Remove unrequired mechanisms:** Question compatibility paths, aliases, modes and defensive machinery that serve no accepted requirement. Before proposing validation or handling for an input, establish where it comes from and whether a boundary already validates it. Do not propose handling for unbounded edge cases of trusted or already validated data. Prefer subtraction before adding more validation, retries or state.
 - **Give concrete recommendations:** State the preferred change and its rationale. For a credible structural alternative, develop its shape enough to compare interfaces, caller consequences, removed complexity and new burden. Preserve accepted requirements and lifecycle behavior. Do not force a redesign or a prescribed set of review artifacts. File length and branch count motivate investigation, not automatic blockers.
 
 Respect accepted product constraints and identify decisions your recommendation would change. Do not repeat low-value comments or create arbitrary formatting churn.
@@ -66,7 +66,7 @@ Use safe existing checks or focused experiments in owned temporary directories w
 
 Before recommending a behavior change, establish who produces the input, what allows it to reach the code, and what outcome the requirements or contract call for. A synthetic probe can show what the code does with an input, but not that a real caller can produce it. A small sample without the input does not establish that it is impossible. If reachability or intent is unverified, state the assumption and the consequence if it holds. Distinguish a mismatch with the written requirement from a demonstrated runtime regression.
 
-Use [Test Behavior, Not Implementation](../../pstack-principles/principle-test-behavior-not-implementation/SKILL.md) when assessing tests and verification claims. Inspect actual outputs through supported entry points and affected integrations. Check that tests observe the subject against independent expectations, not just configured fixtures or private structure. Passing local tests or compilation does not prove the real integration. Distinguish controlled probes, actual integration checks and blocked verification. Grounded conditional concerns need not be proved beyond doubt. State what evidence would change the conclusion.
+Inspect actual outputs through supported entry points and affected integrations. Check that tests observe the subject against independent expectations, not just configured fixtures or private structure. Passing local tests or compilation does not prove the real integration. Distinguish controlled probes, actual integration checks and blocked verification. Grounded conditional concerns need not be proved beyond doubt. State what evidence would change the conclusion.
 
 ## Specific investigation cues
 
@@ -74,7 +74,7 @@ Apply the sections relevant to the changed behavior. These are specific failure-
 
 ### Whole bug fixes
 
-Use [Fix Root Causes](../../pstack-principles/principle-fix-root-causes/SKILL.md). Identify the violated invariant, not just the reported symptom. Inspect equivalent representations, sibling operations, transitions and consumed fields within the affected area. Check ordinary successful paths through the changed code and affected callers. A matching search does not establish complete coverage.
+Identify the violated invariant, not just the reported symptom. Inspect equivalent representations, sibling operations, transitions and consumed fields within the affected area. Check ordinary successful paths through the changed code and affected callers. A matching search does not establish complete coverage.
 
 If earlier repairs added unnecessary machinery, assess whether removing it restores the intended behavior. Do not assume every earlier repair was unnecessary or recommend an automatic rollback.
 

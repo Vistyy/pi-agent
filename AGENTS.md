@@ -44,6 +44,7 @@ For all prose, preserve meaning, facts, uncertainty, project terms, and tone. Le
 - Treat readability, implementation simplicity, and long-term maintainability as first-class design goals alongside functionality.
 - When comparing designs, consider the code a maintainer must read, the number of places a change touches, and the complexity introduced.
 - Build for current requirements and their concrete failure modes, not speculative future features or generality.
+- For operations that can retry, check the result after a duplicate, after a partial failure, and after a newer change. Replaying an old operation must not undo the newer change.
 - Do not add legacy compatibility or migration code unless requested.
 - Keep data disposal and changes to supported behavior within the agreed scope.
 - During code review or Deslop, consult applicable `CODING_STANDARDS.md` files when present.
