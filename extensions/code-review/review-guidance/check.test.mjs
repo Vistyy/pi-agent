@@ -8,7 +8,7 @@ import test from 'node:test';
 
 const repo = fileURLToPath(new URL('../../../', import.meta.url));
 const extension = relative(repo, fileURLToPath(new URL('../', import.meta.url)));
-const files = [`${extension}/review-guidance/check.mjs`, 'user-skills/pr-review/SKILL.md', `${extension}/instructions.md`];
+const files = [`${extension}/review-guidance/check.mjs`, 'skills/pull-requests/review.md', `${extension}/instructions.md`];
 const success = 'PASS: 6 shared sections match. Only scope, finding threshold and report return are mode-specific.\n';
 
 function fixture(t) {

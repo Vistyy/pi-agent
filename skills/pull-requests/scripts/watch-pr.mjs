@@ -6,9 +6,12 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 const help = `Usage: node scripts/watch-pr.mjs <status|wait> --repo OWNER/REPO --pr NUMBER [--pr NUMBER ...]
 
-Read-only PR facts and bounded watching. Requires Node 20+ and authenticated gh.
+Read-only PR facts and bounded watching. Requires Node 22+ and authenticated gh.
+Azure DevOps approval and slow-step lookups also require az signed in to the organization.
   status               Read once. Exit 0 even when attention is needed.
   wait                 Wait for READY, ATTENTION, ENDED, ERROR, or TIMEOUT.
+  --until merge|review Readiness endpoint, default merge. review ignores the
+                       pending human approval and the merge state it blocks.
   --interval SECONDS   Poll interval, default 30.
   --timeout SECONDS    Total deadline, default 300. Positive, at most 86400.
   --help               Show this help without querying GitHub.
@@ -37,6 +40,15 @@ const checksQuery = `query($owner:String!,$repo:String!,$pr:Int!,$after:String){
  }}}}}}
  }}}`;
 
+const compareQuery = `query($owner:String!,$repo:String!,$base:String!,$head:String!){
+ repository(owner:$owner,name:$repo){ref(qualifiedName:$base){compare(headRef:$head){behindBy}}}}`;
+const ADO_RESOURCE = '499b84ac-1321-427f-aa17-267ca6975798';
+// A running step is slow at twice its last successful duration and at least 5 minutes longer.
+// Without a comparable step, it is slow after 30 minutes, longer than any observed normal step.
+const SLOW_FLOOR_MINUTES = 5, SLOW_WITHOUT_BASELINE_MINUTES = 30;
+const baselines = new Map();
+const minutes = ms => Math.round(ms / 6000) / 10;
+
 class Deadline extends Error {}
 
 function options(argv) {
@@ -46,7 +58,9 @@ function options(argv) {
   const { values } = parseArgs({ args: rest, options: {
     repo: { type: 'string' }, pr: { type: 'string', multiple: true },
     interval: { type: 'string', default: '30' }, timeout: { type: 'string', default: '300' },
+    until: { type: 'string', default: 'merge' },
   } });
+  if (!['merge', 'review'].includes(values.until)) throw new Error('--until must be merge or review.');
   if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(values.repo ?? ''))
     throw new Error('--repo must be OWNER/REPO.');
   const prs = (values.pr ?? []).map(value => {
@@ -62,7 +76,7 @@ function options(argv) {
     return n * 1000;
   }
   const [owner, repo] = values.repo.split('/');
-  return { mode, owner, repo, prs, repository: values.repo,
+  return { mode, owner, repo, prs, repository: values.repo, until: values.until,
     interval: seconds(values.interval, '--interval'), timeout: seconds(values.timeout, '--timeout') };
 }
 
@@ -121,21 +135,29 @@ function parseCheck(value) {
     url: node.detailsUrl, bucket: status !== 'COMPLETED' ? 'pending' : conclusion === 'SUCCESS' ? 'pass' : ['NEUTRAL', 'SKIPPED'].includes(conclusion) ? 'skipping' : 'fail' };
 }
 
-function verdict(row) {
+function verdict(row, until) {
   if (row.changed) return { kind: 'ATTENTION', reasons: ['revisions-changed-during-read'] };
   if (row.state !== 'OPEN') return { kind: 'ENDED', reasons: [row.state.toLowerCase()] };
   const reasons = [];
   if (row.draft) reasons.push('draft');
   if (row.mergeable === 'CONFLICTING' || row.mergeState === 'DIRTY') reasons.push('conflicts');
+  // GitHub often reports BLOCKED or UNKNOWN instead of BEHIND, so compare with the base tip directly.
+  if (row.behindBy > 0) reasons.push('behind-base');
   if (row.threads.length) reasons.push('unresolved-threads');
   if (row.checks.some(check => check.bucket === 'fail') || ['ERROR', 'FAILURE'].includes(row.rollup)) reasons.push('failing-checks');
   if (row.review === 'CHANGES_REQUESTED') reasons.push('changes-requested');
-  if (row.review === 'REVIEW_REQUIRED') reasons.push('required-review');
+  if (row.approvals.length) reasons.push('deployment-approval-pending');
+  if (row.slowSteps.length) reasons.push('slow-step');
   const pending = row.checks.some(check => check.bucket === 'pending') || ['PENDING', 'EXPECTED'].includes(row.rollup);
-  if (!pending && !['CLEAN', 'UNKNOWN', 'DIRTY', 'DRAFT'].includes(row.mergeState)) reasons.push(`github-${row.mergeState.toLowerCase()}`);
+  if (until === 'merge') {
+    if (row.review === 'REVIEW_REQUIRED') reasons.push('required-review');
+    if (!pending && row.behindBy === 0 && !['CLEAN', 'UNKNOWN', 'DIRTY', 'DRAFT'].includes(row.mergeState))
+      reasons.push(`github-${row.mergeState.toLowerCase()}`);
+  }
   if (reasons.length) return { kind: 'ATTENTION', reasons };
   if (pending) return { kind: 'WAITING', reasons: ['pending-checks'] };
-  if (row.mergeable !== 'MERGEABLE' || row.mergeState !== 'CLEAN' || row.revision.baseTip === null)
+  if (row.missingRequired.length) return { kind: 'WAITING', reasons: ['required-checks-not-reported'] };
+  if (row.mergeable !== 'MERGEABLE' || row.revision.baseTip === null || (until === 'merge' && row.mergeState !== 'CLEAN'))
     return { kind: 'WAITING', reasons: ['unknown-readiness'] };
   return { kind: 'READY', reasons: [] };
 }
@@ -146,17 +168,14 @@ async function observe(config, deadline, signal) {
     if (ms <= 0) throw new Deadline();
     return ms;
   };
-  async function query(pr, queryText, after = null) {
-    const args = ['api', 'graphql', '-f', `query=${queryText}`, '-f', `owner=${config.owner}`,
-      '-f', `repo=${config.repo}`, '-F', `pr=${pr}`];
-    if (after !== null) args.push('-f', `after=${after}`);
+  async function run(command, args) {
     signal.throwIfAborted();
     const stdout = await new Promise((resolve, reject) => {
-      const child = execFile('gh', args, { timeout: Math.max(1, Math.ceil(Math.min(30000, remaining()))), killSignal: 'SIGKILL',
-        maxBuffer: 4 * 1024 * 1024, env: { ...process.env, GH_PROMPT_DISABLED: '1' } },
+      const child = execFile(command, args, { timeout: Math.max(1, Math.ceil(Math.min(30000, remaining()))), killSignal: 'SIGKILL',
+        maxBuffer: 16 * 1024 * 1024, env: { ...process.env, GH_PROMPT_DISABLED: '1' } },
       (error, stdout, stderr) => {
         signal.removeEventListener('abort', stop);
-        if (error) reject(new Error(`GitHub query failed: ${stderr.trim().slice(0, 1000) || error.message}`));
+        if (error) reject(new Error(`${command} query failed: ${stderr.trim().slice(0, 1000) || error.message}`));
         else resolve(stdout);
       });
       // execFile's AbortSignal uses SIGTERM even when its timeout uses SIGKILL.
@@ -165,9 +184,66 @@ async function observe(config, deadline, signal) {
       signal.addEventListener('abort', stop, { once: true });
     });
     remaining();
-    const response = object(JSON.parse(stdout), 'GraphQL response');
+    return JSON.parse(stdout);
+  }
+  async function graphql(queryText, fields) {
+    const args = ['api', 'graphql', '-f', `query=${queryText}`, '-f', `owner=${config.owner}`, '-f', `repo=${config.repo}`];
+    for (const [key, value] of Object.entries(fields)) if (value !== null) args.push(typeof value === 'number' ? '-F' : '-f', `${key}=${value}`);
+    const response = object(await run('gh', args), 'GraphQL response');
     if (response.errors?.length) throw new Error(`GraphQL error: ${JSON.stringify(response.errors).slice(0, 1000)}`);
-    return object(object(object(response.data, 'data').repository, 'repository').pullRequest, 'pullRequest');
+    return object(object(response.data, 'data').repository, 'repository');
+  }
+  async function query(pr, queryText, after = null) {
+    return object((await graphql(queryText, { pr, after })).pullRequest, 'pullRequest');
+  }
+  // Required contexts can be absent from the rollup until their provider reports, for example
+  // right after a push. Read them from the base branch rules so READY cannot precede them.
+  async function requiredChecks(base) {
+    const rules = array(await run('gh', ['api', `repos/${config.owner}/${config.repo}/rules/branches/${encodeURIComponent(base)}`]), 'branch rules');
+    return [...new Set(rules.filter(rule => rule.type === 'required_status_checks')
+      .flatMap(rule => array(rule.parameters.required_status_checks, 'required checks').map(check => text(check.context, 'required context'))))];
+  }
+  // Azure Pipelines shows a run waiting on an environment approval only as a queued check.
+  // Read the build timeline of pending run-level checks to report the waiting gate and slow steps.
+  async function azureRuns(checks) {
+    const approvals = [], slowSteps = [];
+    for (const check of checks) {
+      const url = URL.parse(check.url ?? '');
+      const buildId = url?.searchParams.get('buildId');
+      if (check.bucket !== 'pending' || url?.hostname !== 'dev.azure.com' || !buildId || url.searchParams.has('jobId')) continue;
+      const [organization, project] = url.pathname.split('/').filter(Boolean);
+      const api = `https://dev.azure.com/${organization}/${project}/_apis/build/builds`;
+      const ado = path => run('az', ['rest', '--resource', ADO_RESOURCE, '-o', 'json', '--url', `${api}${path}`]);
+      const timeline = async id => array(object(await ado(`/${id}/timeline?api-version=7.1`), 'build timeline').records, 'timeline records');
+      const records = new Map((await timeline(buildId)).map(record => [record.id, record]));
+      for (const record of records.values()) {
+        if (record.type === 'Task' && record.state === 'inProgress' && record.startTime) {
+          const running = minutes(Date.now() - Date.parse(record.startTime));
+          if (running < SLOW_FLOOR_MINUTES) continue;
+          const usual = (await baseline(buildId, ado, timeline)).get(record.name) ?? null;
+          if (running > (usual === null ? SLOW_WITHOUT_BASELINE_MINUTES : Math.max(2 * usual, usual + SLOW_FLOOR_MINUTES)))
+            slowSteps.push({ check: check.name, buildId: Number(buildId), step: record.name, runningMinutes: running, usualMinutes: usual });
+        }
+        if (record.type !== 'Checkpoint.Approval' || record.state !== 'inProgress') continue;
+        const stage = records.get(records.get(record.parentId)?.parentId);
+        approvals.push({ check: check.name, buildId: Number(buildId), organization: `https://dev.azure.com/${organization}`, project,
+          approvalId: record.id, stage: stage?.name ?? null, stageId: stage?.identifier ?? null, waitingSince: record.startTime ?? null });
+      }
+    }
+    return { approvals, slowSteps };
+  }
+  // Step durations in the pipeline's latest successful build, read once per pipeline.
+  async function baseline(buildId, ado, timeline) {
+    const definition = object(object(await ado(`/${buildId}?api-version=7.1`), 'build').definition, 'build definition').id;
+    if (!baselines.has(definition)) {
+      const [previous] = array(object(await ado(`?definitions=${definition}&resultFilter=succeeded&statusFilter=completed&queryOrder=finishTimeDescending&$top=1&api-version=7.1`), 'builds').value, 'builds');
+      const durations = new Map();
+      for (const record of previous ? await timeline(previous.id) : [])
+        if (record.type === 'Task' && record.startTime && record.finishTime)
+          durations.set(record.name, minutes(Date.parse(record.finishTime) - Date.parse(record.startTime)));
+      baselines.set(definition, durations);
+    }
+    return baselines.get(definition);
   }
   async function connection(read) {
     const result = [];
@@ -209,9 +285,15 @@ async function observe(config, deadline, signal) {
       rollup = enumValue(status.state, ['ERROR', 'EXPECTED', 'FAILURE', 'PENDING', 'SUCCESS'], 'rollup state');
       return object(status.contexts, 'check contexts');
     })).map(parseCheck);
+    const comparison = object((await graphql(compareQuery, { base: `refs/heads/${initial.revision.baseBranch}`, head: initial.revision.head })).ref, 'base ref');
+    const behindBy = object(comparison.compare, 'base comparison').behindBy;
+    if (!Number.isSafeInteger(behindBy) || behindBy < 0) throw new Error('Missing behindBy.');
+    const missingRequired = (await requiredChecks(initial.revision.baseBranch)).filter(name => !checks.some(check => check.name === name));
+    const { approvals, slowSteps } = await azureRuns(checks);
     const current = parseFacts(await query(pr, factsQuery), pr);
     const changed = initial.state !== current.state || JSON.stringify(initial.revision) !== JSON.stringify(current.revision);
-    rows.push(changed ? { ...current, changed: true, previousRevision: initial.revision } : { ...current, checks, threads, rollup });
+    rows.push(changed ? { ...current, changed: true, previousRevision: initial.revision }
+      : { ...current, checks, threads, rollup, behindBy, missingRequired, approvals, slowSteps });
   }
   // Recheck earlier PRs after reading a multi-PR scope. Never declare a stale stack ready.
   for (let i = 0; i < rows.length - 1; i++) {
@@ -219,7 +301,7 @@ async function observe(config, deadline, signal) {
     if (rows[i].state !== current.state || JSON.stringify(rows[i].revision) !== JSON.stringify(current.revision))
       rows[i] = { ...current, changed: true, previousRevision: rows[i].revision };
   }
-  return rows.map(row => ({ ...row, ...verdict(row) }));
+  return rows.map(row => ({ ...row, ...verdict(row, config.until) }));
 }
 
 function summary(rows) {

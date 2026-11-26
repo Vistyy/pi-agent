@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 
 const guides = [
-  new URL('../../../user-skills/pr-review/SKILL.md', import.meta.url),
+  new URL('../../../skills/pull-requests/review.md', import.meta.url),
   new URL('../instructions.md', import.meta.url),
 ];
 const sharedHeadings = [

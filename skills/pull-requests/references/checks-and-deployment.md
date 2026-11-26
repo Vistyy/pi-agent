@@ -32,6 +32,18 @@ Dispatch may accept a mutable branch or tag rather than an immutable commit. Ins
 
 Verify the actual development target and affected workflow through the project's supported harness. Confirm the deployed revision and real readiness and artifacts, not only a green Actions job. If the workflow needs a new permission, an irreversible operation, a production effect, or a user approval, report the exact requirement and wait rather than treating babysitting as authorization.
 
+## Azure DevOps environment approvals
+
+Approving a gate is a deployment action. Do it only after the user explicitly authorizes that approval for the current PR head. Project instructions may define a request, such as deploying the PR to that environment, as that authorization. The observer's `approvals` entry gives the build, stage, and approval ID. Before approving, confirm that the build belongs to the current head (`az pipelines runs show --id <buildId>`, field `triggerInfo."pr.sourceSha"`). Also confirm that the stage targets the agreed environment. The stage name alone does not prove what the stage deploys.
+
+```sh
+printf '[{"approvalId":"%s","status":"approved","comment":"%s"}]' <approvalId> "<PR URL> <head SHA>" > <body-file>
+az rest --method patch --resource 499b84ac-1321-427f-aa17-267ca6975798 \
+  --url "<organization>/<project>/_apis/pipelines/approvals?api-version=7.1" --body @<body-file>
+```
+
+Use the `organization` and `project` values from the `approvals` entry. Then resume the watch. A new push cancels or supersedes the run, so its approval no longer applies.
+
 ## Interpret readiness and keep watching
 
 Required checks can be green while reviews or environment approvals remain pending. `gh pr checks <pr> --required --watch` waits for checks, not every PR condition. After it returns, re-read current checks, reviews, blockers and mergeability. Identify cancelled, skipped or missing required checks according to actual repository rules, not a universal success assumption.

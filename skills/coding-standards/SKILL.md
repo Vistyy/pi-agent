@@ -2,7 +2,7 @@
 name: coding-standards
 description: >-
   Use when creating, clarifying, or maintaining CODING_STANDARDS.md, including
-  standards proposals from Reflect. Turn confirmed coding decisions into scoped
+  proposals to prevent recurring mistakes. Turn confirmed coding decisions into scoped
   judgment-call guidance, reconcile existing rules, and remove proven obsolete
   or duplicate guidance. Not for merely consuming standards during review or
   Deslop, ordinary implementation, or a general code review.
@@ -12,7 +12,7 @@ description: >-
 
 `CODING_STANDARDS.md` contains optional supplemental guidance for coding decisions that need judgment. Review and Deslop consume it, not ordinary implementation. General code-quality expectations still apply without a standards document.
 
-Turn an explicit coding decision or an evidenced lesson into useful standards. Follow the caller's scope and authorization. When Reflect consults this method, keep changes as proposals until the user approves them. A direct authoring request permits the requested edits without requiring a retrospective.
+Turn an explicit coding decision or an evidenced lesson into useful standards. Follow the caller's scope and authorization. When proposing a standard to prevent a recurring mistake, wait for approval before editing it. A direct authoring request permits the requested edits without requiring a retrospective.
 
 ## 1. Establish the decision
 
@@ -20,7 +20,7 @@ Identify the situation, affected code, expected choice, and reason the decision 
 
 Distinguish confirmed decisions from suggestions and incidental existing patterns. Repetition in the codebase does not establish that a pattern is good or endorsed. Do not infer a comprehensive style guide from current code. Ask about unresolved policy choices rather than silently making them.
 
-Check whether existing instructions or tooling already cover the decision. If a type, lint, test, or runtime check can enforce the constraint, prefer that mechanism. Follow [Encode Lessons in Structure](../../pstack-principles/principle-encode-lessons-in-structure/SKILL.md). If implementing the mechanism is outside scope, report that proposal instead of substituting a prose rule.
+Check whether existing instructions or tooling already cover the decision. If a type, lint, test, or runtime check can enforce the constraint, prefer that mechanism. If implementing the mechanism is outside scope, report that proposal instead of substituting a prose rule.
 
 ## 2. Choose the document and scope
 

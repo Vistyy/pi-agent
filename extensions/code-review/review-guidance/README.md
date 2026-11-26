@@ -2,7 +2,7 @@
 
 Keep these standalone documents aligned:
 
-- [PR-review](../../../user-skills/pr-review/SKILL.md) reviews a selected pull request.
+- [PR-review](../../../skills/pull-requests/review.md) reviews a selected pull request.
 - [Code review](../instructions.md) reviews our changes in an independent reviewer conversation.
 
 Neither guide loads the other. There is no shared runtime prompt or generator. Both contain the same review standards, design preferences, external-context expectations, experiment guidance and specific investigation cues.
@@ -15,7 +15,7 @@ Only these sections differ:
 - **Finding threshold:** PR-review reports consequential correctness and concrete design or maintenance burdens. Code review additionally reports useful nitpicks and smaller preferences. Correctness and verification standards are the same.
 - **Return the assessment:** PR-review returns an assessment without publishing it. Code review retains discussion and returns the complete reconciled report through `/end-review`.
 
-The title and native skill frontmatter also differ. Shared sections use identical text and order. `check.mjs` owns the list of shared and mode-specific section names. It rejects missing, duplicate or undeclared level-two sections and any shared-section drift.
+The titles also differ. Shared sections use identical text and order. `check.mjs` owns the list of shared and mode-specific section names. It rejects missing, duplicate or undeclared level-two sections and any shared-section drift.
 
 ## Check an edit
 
@@ -34,4 +34,4 @@ These checks prove the documents are in step, not that their instructions improv
 
 ## Runtime status
 
-PR-review is a configured explicit-only native skill. The code-review extension loads its full canonical guide into the independent reviewer's system context. See the [extension README](../README.md) for the workflow. This maintenance check does not activate either review entry point.
+The `pull-requests` skill loads the PR review guide when asked to assess a PR. The code-review extension loads its full canonical guide into the independent reviewer's system context. See the [extension README](../README.md) for the workflow. This maintenance check does not activate either review entry point.

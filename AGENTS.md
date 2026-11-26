@@ -25,6 +25,7 @@ For all prose, preserve meaning, facts, uncertainty, project terms, and tone. Le
 
 ## Workflow
 
+- When I correct you, fix the current work. Use the self-improve skill if I flag the mistake for prevention, say a previous fix did not hold, or you can point to two instances of the same mistake.
 - Address follow-up questions and steering without abandoning the main goal or unfinished work. Resume that work unless the user changes or pauses the goal.
 - Proceed with reversible work without permission pauses. Show results so the user can review them and change direction. The user decides product goals and scope.
 - For GitHub CLI operations, use installed `gh-axi` for supported commands and inspect its current help. Use raw `gh` when the operation or required behavior is not exposed.
@@ -69,7 +70,7 @@ For all prose, preserve meaning, facts, uncertainty, project terms, and tone. Le
 
 ### Checks
 
-- Automate verification where practical: make checks deterministic and rerunnable, run them, and keep the evidence visible to the human.
+- Run an existing check if it covers the requested behavior. If you need to repeat the same check and no existing command covers it, script it. For a one-off check, show the command or manual steps and the observed result.
 - Keep tests and verification tools when their ability to catch future failures outweighs the cost of maintaining them. Use temporary scripts for one-off evidence.
 - Commit verification evidence only for large or complex work requiring a later audit trail.
 

@@ -1,12 +1,3 @@
----
-name: pr-follow-up
-description: >-
-  Use when asked to check or babysit existing pull requests, address human or
-  automated review findings, fix failing checks, or watch until merge-ready.
-  Includes authorized development deployment workflows needed for verification.
-  Not for creating or merging PRs, enabling auto-merge, or production deployment.
----
-
 # Follow up on a pull request
 
 Work on existing PRs through the requested endpoint. Do not start follow-up automatically when opening a PR. This skill does not authorize merging, auto-merge, production deployment, or bypassing approvals and protections.
@@ -15,7 +6,7 @@ Work on existing PRs through the requested endpoint. Do not start follow-up auto
 
 Choose the scope that matches the request:
 - **Check:** inspect once and report. Do not change code, threads, workflow runs, or deployments.
-- **Review:** investigate requested findings and make authorized corrections. Do not add unrelated CI or deployment work.
+- **Address feedback:** investigate requested findings and make authorized corrections. Do not add unrelated CI or deployment work.
 - **Drive:** address requested blockers and watch until merge-ready, a human decision is needed, or the user stops the task.
 
 Identify the repository, requested PRs, owning branches, dependencies, current head and base revisions, and permissions. Preserve unrelated local changes and avoid duplicating another actor's watch.
@@ -42,11 +33,11 @@ Record the tested head, base, workflow and run identities, and evidence. Reasses
 
 Keep CI, required reviews, mergeability, unresolved blockers, and verification of the affected user workflow separate. A GitHub readiness candidate is not proof of product behavior. Confirm expected workflows and repository-specific rules before reporting merge-readiness.
 
-If authorized to edit the PR description, align it with the published change and actual verification. Follow the repository template.
+If authorized to edit the PR description, align it with the published change and actual verification. Follow the repository template and [PR description guidance](references/pr-description.md), including its reviewer-audience filter and bundled body check.
 
 ## 4. Watch through the requested endpoint
 
-For a requested watch, use the observer's bounded wait and result guidance. Do not add another polling loop. Diagnose reported blockers, make authorized fixes, then resume the watch. After a timeout or interruption, inspect current PRs, runs, and watcher state before resuming.
+For a requested watch, use the observer's bounded wait and result guidance. Use its review endpoint when the user wants the PR ready for human review rather than merge-ready. Do not add another polling loop. Diagnose reported blockers, make authorized fixes, then resume the watch. After a timeout or interruption, inspect current PRs, runs, and watcher state before resuming.
 
 Keep the watch in the foreground unless a tracked facility reliably notifies this agent on completion. Do not install a scheduler or claim monitoring without a live feedback path. Answer intervening questions without forgetting the requested watch.
 
