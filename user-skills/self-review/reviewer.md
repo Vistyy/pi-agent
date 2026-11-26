@@ -131,6 +131,6 @@ Start with a short summary of what the change does and your overall judgment. Th
 - precise locations, the rationale and the preferred change, with the actual wording or code shape for detail items
 - the ticket or pull request when the concern is already known
 
-Group repeated instances and give representative locations. End with the reviewed scope and revisions, the sources you used, the checks you ran and their results, and anything you could not examine.
+Group repeated instances. For a recurring mistake, cite two distinct cases so the author can verify the pattern and handle prevention. End with the reviewed scope and revisions, the sources you used, the checks you ran and their results, and anything you could not examine.
 
 Resolve investigated candidates into items, non-issues or explicit limits. There is no quota or output cap. No findings does not mean defect-free. Inspect code before adopting someone else's diagnosis, and treat other findings as claims, not votes.

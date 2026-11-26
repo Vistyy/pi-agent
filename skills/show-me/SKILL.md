@@ -1,11 +1,15 @@
 ---
 name: show-me
-description: Help the user understand the current topic through text-based diagrams, code-shape sketches, and custom visual or interactive explanations. Not for building and running prototype experiments to choose a design or behavior.
+description: >-
+  Use when explaining how parts relate, what changes over time, why something failed, or how alternatives differ. Do not wait for a request for a visual.
+  Choose a text diagram, code-shape sketch, or custom visual or interactive explanation that clarifies the relevant relationships.
+  Do not use it for displaying an existing artifact or rewriting prose without creating a visual explanation.
+  Do not use it for building or running prototype experiments or pixel-parity verification.
 ---
 
-Help the user understand the current topic of conversation visually. Skip the preamble and keep prose brief. Pick the smallest view that makes the key point clear, with enough detail to explain the mechanism.
+Help the user understand the current topic of conversation visually. Skip the preamble and keep prose brief. Show the part the reader would otherwise have to picture. Do not turn a paragraph into labeled boxes. Use plain prose for a simple fact.
 
-Choose the representation from the person's question and existing knowledge. Text-based diagrams and code blocks are first-class answers, not fallbacks. Keep the examples below available for direct use. A browser artifact is not automatically a better answer, and these examples are not a list of permitted formats.
+Choose the representation from the person's question and existing knowledge. Text-based diagrams and code blocks are first-class answers, not fallbacks. Keep the examples below available for direct use. Use a diagram in chat when the reader can see the relationship in one view. Use HTML when the reader would understand more by inspecting layers, following a sequence, or changing an input. Choose by what the reader can learn, not by which format takes less work.
 
 Show how the relevant relationships produce the result, not just the names of the parts. Ground the explanation in the available evidence. Distinguish real behavior from a simulation, a simplification, or an inference. Keep the representation no more certain than its source.
 

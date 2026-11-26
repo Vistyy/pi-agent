@@ -31,8 +31,6 @@
 !pstack-principles/**
 !themes/
 !themes/**
-!docs/
-!docs/**
 !eval/
 !eval/**
 eval/fixtures/**/source.jsonl

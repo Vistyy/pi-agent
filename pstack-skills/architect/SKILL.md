@@ -12,7 +12,7 @@ Unless the user has specified the exact change, agree on the problem, who it aff
 
 **Start with caller code, not type declarations.** Write realistic examples of what callers would import, pass and receive. Include callers whose needs differ. For example, if a sidebar and a modal will share a chooser, show what each host does on selection and dismissal. Derive the data structures, signatures and module boundaries from those examples. If a caller must learn the implementation to use the interface, revise the interface, not the example.
 
-When different designs could work, sketch genuinely different shapes against the *same* examples. Trace the main reads and writes through each. Show which constraints each satisfies, what it hides from callers, and what complexity it leaves them. Choose one and explain the trade-off. If a constraint rules out the alternatives, name it rather than inventing a competitor. These are your comparisons, not independent reviews.
+When a choice depends on what using the product feels like, use [Prototype](../prototype/SKILL.md) to let the user try different directions before committing to a design. When different code designs could work, sketch genuinely different shapes against the *same* examples. Trace the main reads and writes through each. Show which constraints each satisfies, what it hides from callers, and what complexity it leaves them. Choose the internal design when the constraints settle it. Recommend a direction when the remaining trade-off is about the experience, and leave that choice to the user. If a constraint rules out the alternatives, name it rather than inventing a competitor. These are your comparisons, not independent reviews.
 
 Check the decisions that apply to this change:
 
