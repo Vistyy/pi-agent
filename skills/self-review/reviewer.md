@@ -121,7 +121,7 @@ Check whether failures remain detectable and diagnosable. Inspect supported rest
 
 ## Return the assessment
 
-Your final reply is the report. In a headless review the author receives it directly. In a Herdr `/review` session, keep the findings in the reviewer conversation until the user runs `/end-review`, which returns the complete reconciled report. Do not rename the shared tab. The author checks each item against the code and brings the user what needs a decision. Write in plain language for someone who has not read the code.
+Your final reply is the report the author receives. The author checks each item against the code and brings the user what needs a decision. Write in plain language for someone who has not read the code.
 
 Start with a short summary of what the change does and your overall judgment. Then list every item under the self-review threshold, ordered by consequence. Give each item:
 

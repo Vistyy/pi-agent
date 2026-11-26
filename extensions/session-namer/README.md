@@ -13,4 +13,4 @@ Without a usable model, naming is off and Pi shows a warning once per session.
 - `/rename` asks for fresh names now. `/rename <text>` sets both names to the text and stops automatic renaming for the session until the next plain `/rename`.
 - After a Herdr restart, it restores the tab name when the tab still has its default number label.
 
-It runs only in the interactive TUI, and skips interactive review sessions marked `code-review.origin`. Neither those reviewers nor headless `pi -p` sessions can rename the shared tab.
+It runs only in the interactive TUI. Headless sessions, including the self-review worker, cannot rename the shared tab.

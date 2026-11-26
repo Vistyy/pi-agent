@@ -3,10 +3,10 @@ import { setImmediate as tick } from 'node:timers/promises';
 import test from 'node:test';
 import sessionNamer from './index.ts';
 
-function session({ branch = [], complete, exec }) {
+function session({ mode = 'tui', branch = [], complete, exec }) {
 	const events = new Map(), commands = new Map();
 	let title;
-	const ctx = { mode: 'tui', sessionManager: { getBranch: () => branch }, modelRegistry: { find: () => ({}), complete } };
+	const ctx = { mode, sessionManager: { getBranch: () => branch }, modelRegistry: { find: () => ({}), complete } };
 	sessionNamer({
 		on: (event, handler) => events.set(event, handler), registerCommand: (name, command) => commands.set(name, command),
 		getSettings: () => ({ sessionNamer: { model: 'local/fixture', thinking: 'low' } }),
@@ -31,10 +31,11 @@ test('a late model response cannot overwrite a manual name', async () => {
 	assert.equal(calls, 1);
 });
 
-test('a reviewer cannot start a naming request or restore a saved tab name', async () => {
-	const branch = [{ type: 'custom', customType: 'resource-rename', data: { tabName: 'Prior tab' } }, { type: 'custom', customType: 'code-review.origin' }];
+test('a headless review cannot start a naming request or restore a saved tab name', async t => {
+	t.mock.property(process, 'env', { ...process.env, HERDR_ENV: '1' });
+	const branch = [{ type: 'custom', customType: 'resource-rename', data: { tabName: 'Prior tab' } }];
 	let calls = 0;
-	const reviewer = session({ branch, complete: () => { calls++; return response({ keep: true }); }, exec: async () => { calls++; return { code: 1 }; } });
+	const reviewer = session({ mode: 'print', branch, complete: () => { calls++; return response({ keep: true }); }, exec: async () => { calls++; return { code: 1 }; } });
 	await reviewer.start(); reviewer.settle(); await reviewer.rename('Wrong tab'); await reviewer.rename('');
 	assert.equal(reviewer.title, undefined);
 	assert.equal(calls, 0);

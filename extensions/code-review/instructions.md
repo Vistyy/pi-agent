@@ -1,1 +1,0 @@
-../../user-skills/self-review/reviewer.md

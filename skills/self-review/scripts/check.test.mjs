@@ -1,14 +1,13 @@
 import assert from 'node:assert/strict';
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, relative } from 'node:path';
+import { dirname, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
 const repo = fileURLToPath(new URL('../../../', import.meta.url));
-const extension = relative(repo, fileURLToPath(new URL('../', import.meta.url)));
-const files = [`${extension}/review-guidance/check.mjs`, 'skills/pull-requests/review.md', `${extension}/instructions.md`];
+const files = ['skills/self-review/scripts/check.mjs', 'skills/pull-requests/review.md', 'skills/self-review/reviewer.md'];
 const success = 'PASS: 6 shared sections match. Only scope, finding threshold and report return are mode-specific.\n';
 
 function fixture(t) {
@@ -43,7 +42,7 @@ test('checks the real standalone guides from another working directory without m
 
 test('allows a mode-specific finding threshold to change', t => {
   const root = fixture(t);
-  changeOwn(root, 'This is our own work.', 'This is a revised code-review reporting threshold.');
+  changeOwn(root, 'This is our own work.', 'This is a revised self-review reporting threshold.');
   const result = run(root);
   assert.equal(result.stdout, success);
   assert.equal(result.status, 0);

@@ -2,8 +2,8 @@
 import { readFileSync } from 'node:fs';
 
 const guides = [
-  new URL('../../../skills/pull-requests/review.md', import.meta.url),
-  new URL('../instructions.md', import.meta.url),
+  new URL('../../pull-requests/review.md', import.meta.url),
+  new URL('../reviewer.md', import.meta.url),
 ];
 const sharedHeadings = [
   'Expected depth and breadth',

@@ -4,7 +4,7 @@ Connects a Hunk review window to the Pi conversation that opened it, so notes wr
 
 Install `hunkdiff` and make its `hunk` command available on PATH. The walkthrough launcher passes `hunk-extension.ts` to that window with `--extension`. Other Hunk windows do not need a global hook.
 
-An interactive author sets `HUNK_PI_INBOX` to a private file per Pi session. Independent reviewers and headless sessions do not create an inbox. A Hunk window started with that variable appends your saved notes, edits to saved notes and its exit to the file. Windows started without it are not affected.
+An interactive author sets `HUNK_PI_INBOX` to a private file per Pi session. Headless sessions do not create an inbox. A Hunk window started with that variable appends your saved notes, edits to saved notes and its exit to the file. Windows started without it are not affected.
 
 `index.ts` watches the file and sends your notes to the agent:
 

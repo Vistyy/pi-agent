@@ -89,7 +89,7 @@ export default function hunkReview(pi: ExtensionAPI) {
 		ctx = context;
 		watcher?.close();
 		delete process.env.HUNK_PI_INBOX;
-		if (context.mode !== "tui" || context.sessionManager.getBranch().some(entry => entry.type === "custom" && entry.customType === "code-review.origin")) return;
+		if (context.mode !== "tui") return;
 		const directory = join(process.env.XDG_STATE_HOME || join(homedir(), ".local", "state"), "pi", "hunk-review");
 		mkdirSync(directory, { recursive: true, mode: 0o700 });
 		const inbox = join(directory, `${context.sessionManager.getSessionId()}.jsonl`);

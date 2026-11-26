@@ -149,9 +149,9 @@ export default function sessionNamer(pi: ExtensionAPI) {
 	pi.on("session_start", async (_event, ctx) => {
 		const request = ++revision;
 		running = false;
-		const branch = ctx.sessionManager.getBranch() as BranchEntry[];
-		ownsName = ctx.mode === "tui" && !branch.some(entry => entry.type === "custom" && entry.customType === "code-review.origin");
+		ownsName = ctx.mode === "tui";
 		if (!ownsName) return;
+		const branch = ctx.sessionManager.getBranch() as BranchEntry[];
 		recheck = false;
 		warned = false;
 		checkedAt = userTexts(branch).length;
