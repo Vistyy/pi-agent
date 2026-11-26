@@ -44,7 +44,7 @@ gh-axi api POST graphql \
   --full
 ```
 
-Check for GraphQL errors and confirm the returned revisions before interpreting the result. If `reviewThreads.pageInfo.hasNextPage` is true, repeat the query with `--field after="$endCursor"`, using that connection's returned cursor. Continue until it is false. If a thread's comments have another page, fetch that thread through `node(id: $id) { ... on PullRequestReviewThread { comments(first: 100, after: $after) { ... } } }` with its comment cursor. Read the full relevant discussion rather than treating the first page as complete.
+Check for GraphQL errors and confirm the returned revisions. `baseRefOid` is the target branch tip, not necessarily the merge base used for the PR diff. If `reviewThreads.pageInfo.hasNextPage` is true, repeat the query with `--field after="$endCursor"`, using that connection's returned cursor. Continue until it is false. If a thread's comments have another page, fetch that thread through `node(id: $id) { ... on PullRequestReviewThread { comments(first: 100, after: $after) { ... } } }` with its comment cursor. Read the full relevant discussion rather than treating the first page as complete.
 
 Keep these facts separate:
 
@@ -56,8 +56,8 @@ A resolved thread can still describe unchanged code. Unchanged code or no author
 
 ## Save approved comments without publishing them
 
-1. Confirm that the user approved the exact comment text and asked for a pending review. Approval to prepare drafts locally is not approval to save them on GitHub.
-2. Recheck the PR's current base and head. Reassess the comments and their diff anchors if either changed. Confirm the authenticated account with `gh-axi api user --jq .login`.
+1. Confirm that the user requested a pending review and approved the target PR, the exact text of every comment and review body, and the file, line and side for each inline comment. Approval to prepare drafts locally is not approval to save them on GitHub.
+2. Recheck the PR's current base and head. Reassess the comments and their diff anchors if either changed. Get fresh approval if the target PR, text or anchors change. Confirm the authenticated account with `gh-axi api user --jq .login`.
 3. List reviews with `gh-axi api "repos/$owner/$repo/pulls/$pr/reviews" --paginate --full`. Check for an existing pending review by that account. Do not replace or append to it without approval of that scope.
 4. Prepare a local JSON request file containing `commit_id` set to the reviewed head and a `comments` array. Each comment contains its approved `body`, `path`, and the appropriate diff `line` and `side`. Add `start_line` and `start_side` only for an intentional range. Keep any review body within the parent skill's inline-only rule.
 5. Omit the `event` field entirely. Supplying `COMMENT`, `APPROVE`, or `REQUEST_CHANGES` submits the review instead of leaving it pending.

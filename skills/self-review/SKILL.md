@@ -3,7 +3,7 @@ name: self-review
 description: >-
   Use before reporting our code or behavior-changing configuration ready, or when the user asks for an independent review of our changes. Run a fresh reviewer without the author conversation.
   The reviewer applies a stricter bar than PR review: correctness, end-to-end behavior, product intent, simplicity, design, vagueness and detail preferences.
-  Not for reviewing someone else's pull request (use pull-requests).
+  Not for assessing a selected pull request, regardless of who wrote it. For that assessment the user invokes /skill:pr-review.
 ---
 
 # Review our own changes
