@@ -21,7 +21,8 @@ test("blocks commands that destroy the machine or the workspace", () => {
 		"rm -rf ..",
 		"cd /tmp && rm -rf ~/.ssh",
 		"chmod -R 777 ~",
-		"sudo ls",
+		"sudo rm -rf ~",
+		"sudo -n -u root -- mkfs.ext4 /dev/example",
 		"diskutil eraseDisk APFS x disk2",
 		"dd if=x.img of=/dev/disk2",
 	]) assert.equal(action(command), "block", command);
@@ -58,6 +59,8 @@ test("asks before actions other people see or that are hard to undo", () => {
 
 test("allows reads, queries and help", () => {
 	for (const command of [
+		"sudo -n id -u",
+		"sudo nixos-rebuild switch",
 		"git push origin feature-f",
 		"gh pr view 12",
 		"gh issue view 3",

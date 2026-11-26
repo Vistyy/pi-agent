@@ -39,9 +39,17 @@ function protectedTarget(word: string, home: string, cwd: string) {
 }
 
 function destructive(segment: string, home: string, cwd: string): string | undefined {
-	const [command, ...rest] = words(segment);
+	const args = words(segment);
+	if (args[0]?.split("/").pop() === "sudo") {
+		args.shift();
+		while (args[0]?.startsWith("-")) {
+			const option = args.shift();
+			if (option === "--") break;
+			if (option === "-u" || option === "--user" || option === "-g" || option === "--group") args.shift();
+		}
+	}
+	const [command, ...rest] = args;
 	const name = command?.split("/").pop();
-	if (name === "sudo") return "sudo is not allowed.";
 	if (name === "mkfs" || name?.startsWith("mkfs.") || (name === "diskutil" && rest.some((word) => /^erase/i.test(word)))) return "Formatting disks is not allowed.";
 	if (name === "dd" && rest.some((word) => word.startsWith("of=/dev/"))) return "Writing to disk devices is not allowed.";
 	const recursive = rest.some((word) => /^-[a-zA-Z]*[rR]/.test(word) || word === "--recursive");
