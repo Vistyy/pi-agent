@@ -1,12 +1,16 @@
 ---
 name: self-improve
-description: Use when the user flags a mistake to prevent, says a previous fix did not hold, or the same mistake has happened twice. Handle ordinary corrections in the current task without starting a retrospective.
+description: Use when the user flags a mistake for prevention, says a previous fix did not hold, or the same mistake has happened twice. Also use when asked to look back over a conversation for lessons or to find recurring mistakes in a repository. An ordinary correction does not start an audit.
 ---
 
-# Prevent a mistake from recurring
+# Prevent mistakes from recurring
 
-Fix the current work first. Mark what happened and what should have happened in one sentence in the conversation. If the user says it was fixed before, record that as their report until you check the earlier fix. Keep working on the original request. Do not start an audit or ask for a decision mid-task unless the user asks to handle prevention now.
+**A correction during another task:** Fix the current work. If the user flagged the mistake for prevention or it has recurred, mark what happened and what should have happened in one sentence in the conversation. If the user says it was fixed before, treat that as their report until you check the earlier fix. Continue the task. Return to the mark at the end unless the user asks to handle prevention now.
 
-When the current task is done, return to the mark. Use the incident and the code, instructions or check involved. Use the active conversation or a record the user pointed to, not unrelated chats. If a safeguard already exists, find out whether it missed the mistake or never ran. Fix that gap instead of adding another rule.
+**A requested conversation retrospective:** Start the review now, even if the user has not identified a mistake. Inspect the active conversation for missed checks, unsupported assumptions and work the user had to ask for twice. Cite the action or message behind each finding. If using a saved transcript, verify the session identity and workspace and follow the active branch. Do not count discarded attempts as actions on that branch. If you cannot verify the branch, use the visible exchange and say what you could not check. Do not search unrelated chats.
 
-Propose the smallest change that would have prevented this incident. Say where it belongs and how to check it. Wait for approval before changing standing instructions, tools or repository policy. For an approved check, show that it rejects the original mistake and accepts a valid case. If the original mistake cannot be replayed, say so. If no durable change is justified, say why and close the mark.
+**A requested repository audit:** Look for incidents in the named repository's commits, reverts and review discussions. State the history range you inspected and any sources you could not access. Call a mistake recurring only when you can identify two distinct occurrences, not two mentions of one incident. Do not require the user to supply examples. Use past conversations only when the user identifies them.
+
+For prevention, find what allowed the mistake. If a safeguard exists, check whether it missed the case or never ran. Propose a change where it would prevent recurrence. Prefer a type or executable check over a reminder when it can enforce the decision. Say what would change, where, and how to verify it. If no lasting change is justified, say why and close the mark.
+
+A correction authorizes fixing the current work, not changing future policy. An audit or retrospective authorizes investigation, not implementation. Get approval for each proposed lasting remedy, including changes to product code outside the current fix. After approval, show that a new check rejects the original mistake and accepts a valid case. Report when the original incident cannot be replayed.

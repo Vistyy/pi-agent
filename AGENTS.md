@@ -25,7 +25,7 @@ For all prose, preserve meaning, facts, uncertainty, project terms, and tone. Le
 
 ## Workflow
 
-- When I correct you, fix the current work. Use the self-improve skill if I flag the mistake for prevention, say a previous fix did not hold, or you can point to two instances of the same mistake.
+- When I correct you, fix the current work. Use the self-improve skill if I flag the mistake for prevention, say a previous fix did not hold, or you can point to two instances of the same mistake. If I ask for a conversation retrospective or a repository audit of recurring mistakes, start that review without waiting for me to supply an example.
 - Address follow-up questions and steering without abandoning the main goal or unfinished work. Resume that work unless the user changes or pauses the goal.
 - Proceed with reversible work without permission pauses. Show results so the user can review them and change direction. The user decides product goals and scope.
 - For GitHub CLI operations, use installed `gh-axi` for supported commands and inspect its current help. Use raw `gh` when the operation or required behavior is not exposed.
@@ -44,7 +44,7 @@ For all prose, preserve meaning, facts, uncertainty, project terms, and tone. Le
 - Treat readability, implementation simplicity, and long-term maintainability as first-class design goals alongside functionality.
 - When comparing designs, consider the code a maintainer must read, the number of places a change touches, and the complexity introduced.
 - Build for current requirements and their concrete failure modes, not speculative future features or generality.
-- For operations that can retry, check the result after a duplicate, after a partial failure, and after a newer change. Replaying an old operation must not undo the newer change.
+- For an operation that can retry, verify that running it twice reaches the intended state without duplicating effects. Interrupt it after each step that changes state and rerun it from that point. Each retry must reach the intended state without manual cleanup. If a run leaves a lock or claim, verify that recovery distinguishes abandoned work from live work. If a newer valid change can intervene, replay the old operation and verify that it preserves the newer change.
 - Do not add legacy compatibility or migration code unless requested.
 - Keep data disposal and changes to supported behavior within the agreed scope.
 - During code review or Deslop, consult applicable `CODING_STANDARDS.md` files when present.
@@ -66,6 +66,7 @@ For all prose, preserve meaning, facts, uncertainty, project terms, and tone. Le
 
 - Verify task outputs against the real artifact, actual values, and direct process liveness. Do not treat cached or derived proxies, self-reports, or compilation alone as proof.
 - Verify changed behavior and affected user workflows end to end through supported entry points and affected real integrations. Focused tests support diagnosis and regression protection, not a substitute for that proof.
+- Before treating a result from a test fixture, shortcut, or similar flow as evidence about the real flow, list how its setup differs from the real path. If a difference could change the result, use the real path, or report the result as limited to that setup.
 - Assert observable outcomes, not private structure or helper calls. Do not copy production logic into the expected result.
 - Report what was verified and what remains uncertain.
 
@@ -79,5 +80,6 @@ For all prose, preserve meaning, facts, uncertainty, project terms, and tone. Le
 
 - Report blocked verification rather than treating a proxy as a pass.
 - When verification fails, inspect the observation method before inferring a system failure.
+- If two fixes based on the same assumption fail the same check, state that assumption and test it before trying a third fix. Choose an observation that would differ if the assumption were false. If the evidence disproves it, remove your candidate fixes that depended on it.
 - Correct task-caused failures before claiming completion.
 - Report other failures and blockers without silently expanding the task.
