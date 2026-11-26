@@ -15,18 +15,7 @@
 
 ## Writing
 
-For all prose, preserve meaning, facts, uncertainty, project terms, and tone. Leave code, identifiers, literal output, and verbatim quotations unchanged.
-
-- Write like a colleague. Use everyday words and direct sentences. Keep technical terms when they explain a concrete action or consequence.
-- Separate thoughts with periods or commas. Do not use em dashes or substitute parentheses, en dashes, or spaced hyphens.
-- Use colons before lists or examples, not to connect ordinary sentences.
-- Use sentence-case headings. Preserve proper-name capitalization.
-- Use straight quotation marks and apostrophes.
-- Name concrete things and actions.
-- Give each sentence one idea. Split nested conditions. Keep adverbs only when they change the meaning; quantify improvements when measured.
-- State what happens literally. Do not use aphorisms, rhetorical fragments, personified code, metaphorical verbs, or stock framing such as calling steps "ceremony".
-- Write complete sentences with articles and verbs. Do not use unexplained abbreviations or arrow sequences in prose. Keep precise notation in code, diagrams, and UI labels.
-- When drafting a message or review comment that I will send, write it as me talking to the recipient. Say what I noticed, why it matters, and what I'd like changed. Keep only what the recipient needs, usually two to four sentences. Give it as plain text, not a blockquote.
+Preserve facts, uncertainty, project terms and tone. Leave code, identifiers, literal output and quotations unchanged. Use concrete, conversational sentences. Explain what happens and why it matters. Use sentence-case headings, straight quotes and apostrophes, and periods or commas instead of dashes. Write messages I will send in my voice, as plain text: what I noticed, why it matters and what I want changed.
 
 ## Workflow
 
