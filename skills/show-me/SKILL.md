@@ -1,15 +1,18 @@
 ---
 name: show-me
 description: >-
-  Use when explaining how parts relate, what changes over time, why something failed, or how alternatives differ. Do not wait for a request for a visual.
-  Choose a text diagram, code-shape sketch, or custom visual or interactive explanation that clarifies the relevant relationships.
+  Use when explaining a code change, how parts relate, what changes over time, why something failed, or how alternatives differ. Choose prose, actual code, pseudocode, a diagram, or an interactive walkthrough according to what the reader needs to understand. Do not wait for a request for a visual or a named tool.
   Do not use it for displaying an existing artifact or rewriting prose without creating a visual explanation.
   Do not use it for building or running prototype experiments or pixel-parity verification.
 ---
 
-Help the user understand the current topic of conversation visually. Skip the preamble and keep prose brief. Show the part the reader would otherwise have to picture. Do not turn a paragraph into labeled boxes. Use plain prose for a simple fact.
+Use prose when it is enough. Add code, a diagram, or an interactive view when it makes the point easier to understand. Show the part the reader would otherwise have to picture.
 
 Choose the representation from the person's question and existing knowledge. Text-based diagrams and code blocks are first-class answers, not fallbacks. Keep the examples below available for direct use. Use a diagram in chat when the reader can see the relationship in one view. Use HTML when the reader would understand more by inspecting layers, following a sequence, or changing an input. Choose by what the reader can learn, not by which format takes less work.
+
+When explaining a change, read the actual diff and the code it affects. Use the requested revisions, or the changes from this conversation across the affected repositories. Start with what happened before and what happens now. Put the relevant line beside the explanation when it makes the difference clear. Distinguish a documented reason from your interpretation.
+
+Use [Hunk](references/hunk.md) when the reader needs to inspect particular lines or discuss several hunks in place, or when they ask to use it. If this session cannot open Hunk, show the relevant diff excerpts in chat. A short explanation in chat is enough when the reader doesn't need the diff open. If a change raises a decision, explain the trade-off where the reader is looking and carry their decision back to the task. A walkthrough is an explanation, not permission to edit or post a review.
 
 Show how the relevant relationships produce the result, not just the names of the parts. Ground the explanation in the available evidence. Distinguish real behavior from a simulation, a simplification, or an inference. Keep the representation no more certain than its source.
 

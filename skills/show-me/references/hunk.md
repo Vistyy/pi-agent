@@ -1,6 +1,6 @@
 ## Open the requested diff
 
-For a single repository, use this skill's script. It opens Hunk in a new, unfocused Herdr tab, connects the window to this conversation and prints the review's file and hunk structure:
+Use this launcher from an interactive Pi session with the Hunk bridge loaded and Herdr available. For a single repository, pass the repository path. It opens Hunk in a new, unfocused Herdr tab, connects the window to this conversation and prints the review's file and hunk structure:
 
 ```sh
 <this skill's directory>/open-review.sh <repository> <base> <head>
@@ -36,4 +36,4 @@ Use `oldLine` instead of `newLine` for removed lines. Guide the notes this way:
 
 Write each note as one short summary line plus a rationale of a few plain sentences. Start with a concrete case where it helps.
 
-Tell the user which tab contains the diff. To reply to an anchored note, use the same heredoc with `{"replyTo": "<note id>", "author": "Pi", "summary": "<reply>"}`. Also give the substantive answer in the ongoing conversation unless the user asked for thread-only replies. Identify the change being discussed so the reader need not find the original note.
+Tell the user which tab contains the diff. To reply to an anchored note, use the same heredoc with `{"replyTo": "<note id>", "author": "Pi", "summary": "<reply>"}`. If the review has closed, answer in Pi and identify the file and line. For an open review, also give the substantive answer in the ongoing conversation unless the user asked for thread-only replies. Identify the change being discussed so the reader need not find the original note.

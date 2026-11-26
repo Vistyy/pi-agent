@@ -1,8 +1,8 @@
 # Hunk review
 
-Connects a Hunk review window to the Pi conversation that opened it, so notes written in Hunk reach the agent while the window is open. The `walkthrough` skill opens the window and writes the agent's notes.
+Connects a Hunk review window to the Pi conversation that opened it, so notes written in Hunk reach the agent while the window is open. The `show-me` skill can open the diff and annotate it when line-by-line discussion is useful.
 
-Install `hunkdiff` and make its `hunk` command available on PATH. The walkthrough launcher passes `hunk-extension.ts` to that window with `--extension`. Other Hunk windows do not need a global hook.
+Install `hunkdiff` and make its `hunk` command available on PATH. The [show-me launcher](../../skills/show-me/open-review.sh) passes `hunk-extension.ts` to that window with `--extension`. Other Hunk windows do not need a global hook.
 
 An interactive author sets `HUNK_PI_INBOX` to a private file per Pi session. Headless sessions do not create an inbox. A Hunk window started with that variable appends your saved notes, edits to saved notes and its exit to the file. Windows started without it are not affected.
 

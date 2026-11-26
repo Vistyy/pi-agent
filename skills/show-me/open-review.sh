@@ -5,11 +5,11 @@ bridge=$(cd "$(dirname "$0")/../../extensions/hunk-review" && pwd)/hunk-extensio
 binary=$(command -v hunk)
 
 open_tab() {
-	local cwd=$1 label=$2
-	shift 2
+	local cwd=$1 label=$2 subcommand=$3
+	shift 3
 	local pane
 	pane=$(herdr tab create --no-focus --label "$label" --cwd "$cwd" | jq -r .result.root_pane.pane_id)
-	herdr pane run "$pane" "env PATH=$(printf %q "$PATH") HUNK_PI_INBOX=$(printf %q "$HUNK_PI_INBOX") $(printf '%q ' "$binary" "$@" --extension "$bridge"); exit" >/dev/null
+	herdr pane run "$pane" "env PATH=$(printf %q "$PATH") HUNK_PI_INBOX=$(printf %q "$HUNK_PI_INBOX") $(printf '%q ' "$binary" "$subcommand" --extension "$bridge" "$@"); exit" >/dev/null
 }
 
 if [ "${1:-}" != "--repos" ]; then

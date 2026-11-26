@@ -50,7 +50,7 @@ export default function hunkReview(pi: ExtensionAPI) {
 		const wake = pending.some((event) => event.type === "note");
 		if (!ctx?.isIdle() || (!wake && !closed)) return;
 		const lines = [
-			...(pending.length > 0 ? ["The user wrote in the Hunk review. Reply to each note in its thread, as the walkthrough skill describes.", ...pending.map(describe)] : []),
+			...(pending.length > 0 ? ["The user wrote in the Hunk review. Reply in each open thread. If its review has closed, answer in Pi with the file and line.", ...pending.map(describe)] : []),
 			...(closed ? ["The user closed the Hunk review."] : []),
 		];
 		pi.sendMessage({ customType: MESSAGE, content: lines.join("\n"), display: true }, { triggerTurn: wake });
