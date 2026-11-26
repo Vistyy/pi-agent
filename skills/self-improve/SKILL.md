@@ -13,4 +13,6 @@ description: Use when the user flags a mistake for prevention, says a previous f
 
 For prevention, find what allowed the mistake. If a safeguard exists, check whether it missed the case or never ran. Propose a change where it would prevent recurrence. Prefer a type or executable check over a reminder when it can enforce the decision. Say what would change, where, and how to verify it. If no lasting change is justified, say why and close the mark.
 
+If the same project-specific coding mistake occurred in two distinct cases and the right choice depends on context, check for an existing standard. If no standard applies and a type or executable check cannot enforce the choice, use [coding-standards](../coding-standards/SKILL.md) to propose a scoped rule. Show both cases and ask for approval before writing the rule.
+
 A correction authorizes fixing the current work, not changing future policy. An audit or retrospective authorizes investigation, not implementation. Get approval for each proposed lasting remedy, including changes to product code outside the current fix. After approval, show that a new check rejects the original mistake and accepts a valid case. Report when the original incident cannot be replayed.

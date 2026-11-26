@@ -1,16 +1,14 @@
 ---
 name: coding-standards
 description: >-
-  Use when creating, clarifying, or maintaining CODING_STANDARDS.md, including
-  proposals to prevent recurring mistakes. Turn confirmed coding decisions into scoped
-  judgment-call guidance, reconcile existing rules, and remove proven obsolete
-  or duplicate guidance. Not for merely consuming standards during review or
-  Deslop, ordinary implementation, or a general code review.
+  Use when creating, clarifying, or maintaining CODING_STANDARDS.md, including proposals to prevent recurring mistakes.
+  Turn confirmed coding decisions into scoped judgment-call guidance, reconcile existing rules, and remove proven obsolete or duplicate guidance.
+  Do not use it to apply existing standards to implementation or review without authoring or clarifying the standards.
 ---
 
 # Create and maintain coding standards
 
-`CODING_STANDARDS.md` contains optional supplemental guidance for coding decisions that need judgment. Review and Deslop consume it, not ordinary implementation. General code-quality expectations still apply without a standards document.
+When present, `CODING_STANDARDS.md` guides project-specific coding decisions that need judgment. Authors and reviewers apply the relevant rules directly. They do not need this authoring skill to use the document. General code-quality expectations still apply without a standards document.
 
 Turn an explicit coding decision or an evidenced lesson into useful standards. Follow the caller's scope and authorization. When proposing a standard to prevent a recurring mistake, wait for approval before editing it. A direct authoring request permits the requested edits without requiring a retrospective.
 
@@ -28,7 +26,7 @@ Read existing applicable standards before choosing a home. Use the document's st
 
 Update an existing document when it owns the decision. For a new project-wide file, prefer the repository root. Scoped files can live beside applicable project guidance, and personal files beside user instructions. Use an explicit document pointer when choosing another location.
 
-Begin the document with a short explanation of its purpose and the code or projects it governs. State that it supplements code-quality review and Deslop rather than replacing general quality judgment. Make rule conditions and exceptions clear so readers can apply the document without loading this authoring skill.
+Begin the document with a short explanation of its purpose and the code or projects it governs. Make rule conditions and exceptions clear so readers can apply the document without loading this authoring skill.
 
 Create the file only when there is a useful decision to record. Do not create an empty scaffold or require standards in projects that have none.
 

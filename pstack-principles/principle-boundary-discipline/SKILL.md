@@ -1,6 +1,8 @@
 ---
 name: principle-boundary-discipline
-description: "Apply when wiring validation, error handling, or framework adapters. Concentrate guards at system boundaries (CLI, config, network, external APIs); trust internal types and keep business logic in pure functions."
+description: >-
+  Apply when wiring validation, error handling, or framework adapters.
+  Concentrate guards at system boundaries (CLI, config, network, external APIs); trust internal types and keep business logic in pure functions.
 ---
 
 # Boundary Discipline
@@ -25,8 +27,8 @@ Validation and error handling:
 Code organization:
 - Business logic in pure functions with no framework dependencies
 - Parse functions: pure transforms from raw bytes to typed state
-- Prompt construction: structured state in, string out
-- Scoring and assessment: pure transforms from state to results
+- Message handlers: parse the message into domain types, then call pure logic
+- External API clients: map responses and errors into domain results inside the client
 
 **The tests:**
 - "Is this data crossing a system boundary right now?" If not, validation is redundant.

@@ -2,7 +2,7 @@
 
 ## Structure
 
-For a repository with one domain language, create a root `GLOSSARY.md`:
+Use the existing terminology document when there is one. If the repository has none and an agreed definition needs a home, start a root `GLOSSARY.md`:
 
 ```md
 # {Domain name}
@@ -27,7 +27,7 @@ _Avoid_: Client, buyer, account
 - **Be opinionated.** Choose one canonical term. List genuinely competing names under `_Avoid_`; do not invent aliases merely to fill the field.
 - **Keep definitions tight.** Use one or two sentences to say what the concept is and distinguish it from the nearest confusing concept.
 - **Include domain terms only.** Exclude ordinary programming vocabulary unless it has a project-specific meaning.
-- **Record authoritative language.** Include language explicitly agreed for the work even when implementation has not caught up; disclose that discrepancy rather than describing planned speculation as current fact.
+- **Record authoritative language.** Include definitions explicitly agreed as project terminology, not shorthand for one task. If the implementation differs, disclose the discrepancy.
 - **Exclude other documentation.** Specifications, workflows, schemas, APIs, implementation details, rationale, and task status belong elsewhere.
 - **Group only when useful.** Add subheadings beneath `## Language` when natural domain groups materially improve navigation.
 

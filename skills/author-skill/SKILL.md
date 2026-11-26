@@ -1,10 +1,8 @@
 ---
 name: author-skill
 description: >-
-  Use when creating a new Pi skill or substantively revising a skill's routing
-  description, instructions, or bundled resources. Define its purpose and
-  boundaries, write usable guidance, validate native loading, and check it on
-  real tasks. Not for ordinary documentation or AGENTS.md cleanup.
+  Use before creating a skill or changing an existing skill's frontmatter, instructions, or bundled resources.
+  Do not use it for running or consulting a skill without changing the skill, or for documentation outside a skill package.
 ---
 
 # Author a skill
@@ -32,13 +30,15 @@ Finish when the job, inputs, expected outputs, supported cases, and nearby exclu
 
 ## 2. Choose the resource and routing
 
-Check whether an existing skill is the right home. A repeated short prompt may need a prompt template instead. New executable tools or lifecycle hooks need an integration, not instructions pretending the capability already exists.
+Check whether an existing skill is the right home. New executable tools or lifecycle hooks need a Pi extension, not instructions pretending the capability already exists.
 
 Skills can provide a method, consulted reference, or complete workflow. For principles, state the conditions under which the guidance applies and its limits.
 
 Choose model invocation when the agent should select the skill during normal work. Choose explicit-only invocation when the user should decide when to run it. Read [Pi mechanics](references/pi-mechanics.md) when creating a skill or changing names, frontmatter, invocation policy, placement, or discovery.
 
 Write a concise description that states the job and its distinct trigger cases. Put discovery criteria in the description, not solely in the body that is loaded afterward. Include a boundary when a plausible neighboring request would otherwise select the wrong skill. Avoid keyword lists that broaden the job beyond its intended scope.
+
+Define routing by task purpose and affected resources. Do not gate loading on vague size or complexity labels such as "substantive", "non-trivial", or "routine". Small changes still qualify when the task is in scope. Scale the work after loading the guidance.
 
 Review the description against the concrete requests and near misses. This review checks whether the wording fits; it does not demonstrate automatic selection by a model.
 
@@ -79,7 +79,9 @@ Use an authorized real task representing an intended case. Start with explicit i
 
 Inspect the produced artifact or resulting state, not merely the agent's summary. Review the execution record when a skipped step, unnecessary work, or routing problem needs explanation. Use observable checks for objective outputs and human review for subjective qualities.
 
-Revise from actual failures and feedback. Fix the general cause without tailoring the skill only to the prompts used. Bundle repeated helpers when observed use justifies them. Remove redundant instructions; treat claims that a rule is a no-op as unproven unless behavior has been compared.
+Revise from actual failures and feedback. Fix the general cause without tailoring the skill only to the prompts used.
+
+When the agent does something unwanted, find the instruction, example, or template that leads to it, and change or remove that. For example, an instruction to name who decides each open question produced "(tech lead or architect)" labels; removing that clause fixed it. Add a restriction only when nothing in the instructions explains the behavior and describing the wanted behavior does not prevent it. Keep one instruction per behavior, so that no rule contradicts another. Bundle repeated helpers when observed use justifies them. Remove redundant instructions; treat claims that a rule is a no-op as unproven unless behavior has been compared.
 
 Single-agent execution is a useful sanity check, not an independent comparison. Report what was exercised, what was only reviewed, and what remains untested. Do not present self-review, command expansion, or a simulated model as evidence that a new skill improves model performance.
 

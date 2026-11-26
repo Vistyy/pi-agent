@@ -1,6 +1,8 @@
 ---
 name: chrome-devtools-axi
-description: Use when browser interaction, rendered-page inspection, screenshots, or browser debugging requires Chrome DevTools AXI, or when configuring its sessions. Skip plain URL fetching and running existing browser test suites.
+description: >-
+  Use when browser interaction, rendered-page inspection, screenshots, or browser debugging requires Chrome DevTools AXI, or when configuring its sessions.
+  Skip plain URL fetching and running existing browser test suites.
 ---
 
 # Chrome DevTools AXI

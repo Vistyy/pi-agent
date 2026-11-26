@@ -6,7 +6,7 @@ For a quick ballpark explicitly requested by the user, one run is enough. Still 
 
 ## Establish the claim and conditions
 
-Write the claim you intend to make, including the metric, unit, workload, and user-visible path. Read the measurement script to establish what it times, counts, and excludes.
+Write the claim you intend to make, including the metric, unit, workload, and user-visible path. Before running, name the result that would change a decision and the expected run-to-run spread. Stop when the spread is larger than the effect that would change the decision, and report that the workload cannot resolve it. Read the measurement script to establish what it times, counts, and excludes.
 
 Inspect machine load and available resources before running. When other activity cannot be isolated, interleave comparison runs so both sides encounter similar conditions and report the interference. Do not stop unrelated processes without authorization.
 

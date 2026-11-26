@@ -1,11 +1,9 @@
 ---
 name: why
 description: >-
-  Use for "why does X work this way", "why we picked Y", historical design
-  rationale, regressions or postmortems needing historical context, and
-  data-backed thresholds. Anchor the question in code and history, investigate
-  accessible evidence across source categories, and distinguish documented
-  reasons from inference. Use how for current runtime behavior.
+  Use before answering questions about historical design rationale, why an approach was chosen, or the history behind a regression or incident.
+  This includes tracing implementation reasoning through Git, PRs, tickets, documents, or past discussions, and investigating data-backed thresholds.
+  Do not use it when the question concerns current runtime flow rather than historical reasoning.
 ---
 
 # Why

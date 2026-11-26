@@ -1,10 +1,9 @@
 ---
 name: eval
 description: >-
-  Evaluate how changes to agent instructions, prompts, or workflows affect
-  agent behavior. Suggest an evaluation when uncertainty about those effects
-  matters to a decision. Read this skill only after the user explicitly
-  requests or approves an evaluation.
+  Evaluate how changes to agent instructions, prompts, or workflows affect agent behavior.
+  Suggest an evaluation when uncertainty about those effects matters to a decision.
+  Read this skill only after the user explicitly requests or approves an evaluation.
 ---
 
 # Eval

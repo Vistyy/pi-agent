@@ -1,10 +1,9 @@
 ---
 name: self-review
 description: >-
-  Explicit-only independent review of our own changes by a fresh reviewer that does not see this conversation.
+  Use before reporting our code or behavior-changing configuration ready, or when the user asks for an independent review of our changes. Run a fresh reviewer without the author conversation.
   The reviewer applies a stricter bar than PR review: correctness, end-to-end behavior, product intent, simplicity, design, vagueness and detail preferences.
   Not for reviewing someone else's pull request (use pull-requests).
-disable-model-invocation: true
 ---
 
 # Review our own changes
@@ -34,14 +33,13 @@ pi --no-session -p \
   "Read <this skill's directory>/reviewer.md as your review guide and <brief file> as your brief. Review the changes described in the brief, following the review guide."
 ```
 
-Add `--model <provider/model>` or `--thinking <level>` only when the user asked for a specific model or effort level. A review usually takes 5 to 20 minutes. If the command fails, report its output and stop.
+Add `--model <provider/model>` or `--thinking <level>` only when the user asked for a specific model or effort level. A review usually takes 5 to 20 minutes. If the reviewer fails or returns no usable assessment, report why review is outstanding. Continue behavior checks, but do not call the change ready.
 
 ## Assess the report
 
 Treat each item as a claim. Check it against the current code and the requirements before acting on it.
 
 - Fix items that are clearly right and within the agreed scope.
-- Bring the user every item labelled **Decision**, every item you could not settle, and every item you reject, with the reason.
-- Start each one with its concrete case, as the report does.
+- Bring the user decisions about scope or intended behavior, material disagreements and unresolved risks. Explain each with the concrete case. Handle routine cleanup yourself.
 
-Do not repeat reviews to obtain a clean report. Run another review only when the user asks.
+After any later edit, rerun affected checks. If the edit changes behavior, a contract or a design decision, have a fresh agent review the revised change. Do not repeat reviews for routine cleanup or to obtain a clean report.

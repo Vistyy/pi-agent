@@ -1,11 +1,9 @@
 ---
 name: maintain-verification-skill
 description: >-
-  Use for "audit the verify skill", /skill:maintain-verification-skill, or keeping
-  a project's verification skill and feature map current. Trace every mapped
-  feature from source, exercise every feature live, and correct only proven
-  documentation or harness drift. Report product regressions without changing
-  product code, and make blocked coverage explicit.
+  Use for "audit the verify skill", /skill:maintain-verification-skill, or keeping a project's verification skill and feature map current.
+  Trace every mapped feature from source, exercise every feature live, and correct only proven documentation or harness drift.
+  Report product regressions without changing product code, and make blocked coverage explicit.
 ---
 
 # Maintain a verification skill
@@ -20,7 +18,7 @@ Only edit the target verification skill's own directory: its `SKILL.md`, feature
 
 ## 1. Locate the target
 
-Find the existing project-local verification skill with launch and drive instructions and a feature map, usually `.pi/skills/verify-*/`. If several candidates remain ambiguous, ask which one. If none exists, stop and point to [Create Verification Skill](../create-verification-skill/SKILL.md), invoked with `/skill:create-verification-skill`; do not invent a maintenance target.
+Find the existing project-local verification skill with launch and drive instructions and a feature map, usually `.agents/skills/verify-*/`. If several candidates remain ambiguous, ask which one. If none exists, stop and point to [Create Verification Skill](../create-verification-skill/SKILL.md), invoked with `/skill:create-verification-skill`; do not invent a maintenance target.
 
 Read its instructions and feature-map index before inspecting or driving the app. The target skill supplies the app-specific launch, health-check, drive, evidence, and cleanup recipes; do not replace those with generic assumptions.
 

@@ -1,10 +1,9 @@
 ---
 name: performance
 description: >-
-  Use for measured latency, CPU, memory, or throughput problems, diagnosis from
-  live or supplied profiling captures, and sustained runtime-performance
-  improvement. Guides workload selection, measurement, trace-driven hypotheses,
-  and verification. Not for ordinary code cleanup or prompt/skill evaluation.
+  Use when diagnosing or improving runtime performance, including slow test execution, startup, requests, CPU, memory, throughput, and live or supplied profiling captures.
+  Establish a measured baseline before optimizing, and verify improvements against the same workload.
+  Do not use it for code cleanup without a runtime-performance goal or for evaluating agent instructions, prompts, skills, or workflows.
 ---
 
 # Performance

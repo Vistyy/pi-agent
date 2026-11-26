@@ -1,13 +1,9 @@
 ---
 name: how
 description: >-
-  Use for "how does X work", code walkthroughs before changing something,
-  and placement, ownership, or layering questions such as "where should this
-  live" or "which package owns this". Also use before non-trivial changes or
-  architectural decisions when the affected runtime flow, boundaries, or
-  ownership are not yet understood from the current code. Explains subsystem
-  architecture, runtime flow, and onboarding mental models. Not a historical
-  design-rationale investigation.
+  Use before explaining how existing code or a subsystem works, tracing runtime flow, or answering placement, ownership, or layering questions.
+  Also use before a change or architectural decision when those facts are not understood from the current code.
+  Do not use it to investigate historical design rationale.
 ---
 
 # How

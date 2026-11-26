@@ -1,46 +1,17 @@
 ---
 name: domain-language
 description: >-
-  Clarify project-specific concepts, relationships, and canonical terminology.
-  Use when resolving ambiguous or conflicting domain meanings or maintaining
-  a glossary. Skip routine use of settled terminology and code changes that
-  do not affect domain meaning.
+  Use before a design decision depends on the meaning of a project term, when competing meanings would change behavior, or when maintaining a glossary. Ordinary use of settled vocabulary needs no glossary edit.
 ---
 
-# Domain Language
+# Clarify project language
 
-Actively clarify the project's domain language as you design: challenge terms, test their meanings against concrete scenarios, and record agreed terminology. Merely reading a glossary for established vocabulary does not require this skill.
+Start with the decision the term affects. Look for the definition in the project's glossary or the domain document that owns it. If there is a `GLOSSARY-MAP.md`, follow it to the relevant glossary. Use a settled meaning without asking the user to confirm it.
 
-## File structure
+For example, suppose a workflow can proceed after "review." Does that mean someone has inspected the change, or that someone has approved it? If the project distinguishes inspection from sign-off, use those terms. Do not treat a comment as approval.
 
-Most repositories have one root `GLOSSARY.md`.
+If competing meanings in the request, docs or code would change the outcome, show one case where they differ. Check what the implementation does if the behavior already exists. Ask only for the decision the available evidence doesn't settle.
 
-If `GLOSSARY-MAP.md` exists at the root, the repository has multiple independently owned domain languages. The map identifies their glossaries and relationships.
+When a new or revised meaning is explicitly agreed as project terminology, record it then in the existing terminology document. Shorthand for one task is not a project definition. If the code still differs, say so rather than describing it as compliant. If no such document exists, create `GLOSSARY.md` only when there is an agreed project-specific distinction to record. Add a glossary map only if separate parts of the project genuinely own different meanings.
 
-Create files lazily. Create the first glossary when the first term is resolved and the map when a second language owner is justified. Follow an established project's differently named domain documents rather than creating a parallel glossary.
-
-Before editing a glossary, read and follow [Glossary format](references/GLOSSARY-FORMAT.md).
-
-## During the session
-
-### Challenge against the glossary
-
-When the user uses a term that conflicts with the existing glossary, call it out immediately: “The glossary defines cancellation as X, but you seem to mean Y. Which is it?”
-
-### Sharpen fuzzy language
-
-When the user uses a vague or overloaded term, propose a precise canonical term: “When you say account, do you mean the Customer or the User? Those are different concepts.”
-
-### Discuss concrete scenarios
-
-Stress-test domain relationships with specific scenarios. Invent cases that expose edge conditions and force precise boundaries between concepts.
-
-### Cross-reference with code
-
-When someone states how the domain works, check whether the implementation agrees. Surface contradictions rather than silently treating either source as authoritative: “The glossary permits partial cancellation, but the code cancels an entire Order. Which should change?”
-
-### Update the glossary inline
-
-When language is explicitly agreed as authoritative for the work, update the glossary then rather than batching it. If implementation still conflicts, disclose that discrepancy instead of delaying the glossary or claiming the code already conforms.
-
-A glossary contains project-specific language only. It is not a specification, implementation guide, schema catalog, scratch pad, decision log, or task tracker.
+Before editing a glossary, read [Glossary format](references/GLOSSARY-FORMAT.md). Keep definitions there, not workflows, schemas or task history.
