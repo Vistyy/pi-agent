@@ -62,7 +62,7 @@ export class ReviewPanes {
 		]));
 		const created = split.result.pane.pane_id;
 		const args = ["agent", "start", `review-${Buffer.from(created).toString("hex")}`, "--kind", "pi", "--pane", created,
-			"--", "--session", ref.file, "--extension", extension, "--exclude-tools", "name_session,tuicr_review"];
+			"--", "--session", ref.file, "--extension", extension];
 		if (saved.model) args.push("--model", `${saved.model.provider}/${saved.model.modelId}`);
 		if (branch(entries).some((entry) => entry.type === "thinking_level_change")) args.push("--thinking", saved.thinkingLevel);
 		else args.push("--review-initialize");

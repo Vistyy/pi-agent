@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { WebAccessService } from "../src/core.ts";
+import { WebAccessService } from "../src/search.ts";
 
-const publicDns = async () => ["93.184.216.34"];
 function json(body: unknown, status = 200): Response {
 	return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 }
@@ -9,7 +8,7 @@ function json(body: unknown, status = 200): Response {
 describe("web_search", () => {
 	it("uses one answer call and emits deduplicated citations within 3000 Unicode characters", async () => {
 		const calls: Array<{ url: string; body: any }> = [];
-		const service = new WebAccessService({ apiKey: () => "secret", resolve: publicDns, fetch: async (url, init) => {
+		const service = new WebAccessService({ apiKey: () => "secret", fetch: async (url, init) => {
 			calls.push({ url: String(url), body: JSON.parse(String(init?.body)) });
 			return json({ answer: "unsupported [9] " + "😀".repeat(4000), requestId: "req", costDollars: 0.01, citations: [
 				{ url: "https://Example.com/a#fragment", title: "A" },

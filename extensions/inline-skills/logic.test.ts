@@ -3,37 +3,9 @@ import test from "node:test";
 
 import {
 	applyInlineSlashCompletion,
-	enableInlineSlashAutocomplete,
 	getInlineSlashPrefix,
 	planInlineSkills,
 } from "./logic.ts";
-
-test("typing a later slash triggers the editor autocomplete request", () => {
-	const editor = {
-		text: "Review with ",
-		triggers: 0,
-		handleInput(data: string) {
-			this.text += data;
-		},
-		getLines() {
-			return [this.text];
-		},
-		getCursor() {
-			return { line: 0, col: this.text.length };
-		},
-		isShowingAutocomplete() {
-			return false;
-		},
-		tryTriggerAutocomplete() {
-			this.triggers += 1;
-		},
-	};
-
-	enableInlineSlashAutocomplete(editor);
-	editor.handleInput("/");
-
-	assert.equal(editor.triggers, 1);
-});
 
 test("a later slash requests inline skill completion", () => {
 	assert.equal(getInlineSlashPrefix(["Review with /skill:code"], 0, 23), "/skill:code");

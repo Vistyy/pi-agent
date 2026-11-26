@@ -66,8 +66,8 @@ await plan({ title: 'Payments and orders contract', requirements: ['Both service
 const extension = resolve(here, '../index.ts'), fixture = join(here, 'faux-provider.ts');
 const bridge = join(process.env.PI_CODING_AGENT_DIR || join(process.env.HOME, '.pi', 'agent'), 'extensions/herdr-agent-state.ts');
 await readFile(bridge, 'utf8');
-const naming = join(dirname(bridge), 'resource-rename/index.ts'), tuicr = join(dirname(bridge), 'tuicr-review/index.ts');
-await writeFile(join(root, 'settings.json'), JSON.stringify({ extensions: [extension, fixture, bridge, naming, tuicr], defaultProvider: 'code-review-live', defaultModel: 'fixture', defaultThinkingLevel: 'medium', modelThinkingLevels: { 'code-review-live/fixture': 'low', 'code-review-live/saved-reviewer': 'minimal' }, packages: [], compaction: { enabled: false }, retry: { enabled: false }, cacheWarming: 'off' }));
+const naming = join(dirname(bridge), 'session-namer/index.ts'), hunk = join(dirname(bridge), 'hunk-review/index.ts');
+await writeFile(join(root, 'settings.json'), JSON.stringify({ extensions: [hunk, extension, fixture, bridge, naming], sessionNamer: { model: 'code-review-live/fixture', thinking: 'low' }, defaultProvider: 'code-review-live', defaultModel: 'fixture', defaultThinkingLevel: 'medium', modelThinkingLevels: { 'code-review-live/fixture': 'low', 'code-review-live/saved-reviewer': 'minimal' }, packages: [], compaction: { enabled: false }, retry: { enabled: false }, cacheWarming: 'off' }));
 // Mark Faux configured before native default-model selection reads its availability snapshot.
 await writeFile(join(root, 'auth.json'), JSON.stringify({ 'code-review-live': { type: 'api_key', key: 'controlled-faux-no-external-provider' } }), { mode: 0o600 });
 const run = async (args) => JSON.parse((await command(args)).stdout).result;
@@ -157,14 +157,13 @@ try {
     assert.equal(authorModel?.data.thinkingLevel, 'high');
     assert.ok(!authorModel?.data.commands.includes('end-review'));
     assert.ok(authorModel?.data.commands.includes('rename'));
-    assert.ok(authorModel?.data.tools.includes('name_session'));
-    assert.ok(authorModel?.data.tools.includes('tuicr_review'));
+    assert.ok(!authorModel?.data.tools.includes('name_session'));
+    assert.ok(authorModel?.data.hunkInbox?.endsWith(`${author.getSessionId()}.jsonl`));
     await run(['agent', 'prompt', authorPane, 'Continue the verification author conversation.']);
     await wait(async () => (await lines(authorFile)).some(entry => entry.type === 'message' && entry.message.role === 'assistant'));
     const authorWire = (await lines(join(root, `verification-wire-${firstAuthorPid}.jsonl`)))[0];
     const authorTools = authorWire.messages.flatMap(message => message.role === 'system' ? (message.toolsAdded || []).map(tool => tool.name) : []);
-    assert.ok(authorTools.includes('name_session'));
-    assert.ok(authorTools.includes('tuicr_review'));
+    assert.ok(!authorTools.includes('name_session'));
     await run(['agent', 'focus', authorPane]);
     await run(['agent', 'prompt', authorPane, '/review Check payments, orders and their shared config together.']);
     let link;
@@ -182,20 +181,22 @@ try {
     assert.ok(reviewerModel?.data.commands.includes('end-review'));
     assert.ok(reviewerModel?.data.commands.includes('rename'));
     assert.ok(!reviewerModel?.data.tools.includes('name_session'));
-    assert.ok(!reviewerModel?.data.tools.includes('tuicr_review'));
+    assert.equal(reviewerModel?.data.hunkInbox, undefined);
     assert.ok(reviewerModel?.data.tools.includes('edit'));
     assert.ok(reviewerModel?.data.tools.includes('write'));
     assert.equal(await focused(authorPane), true);
     assert.equal(await focused(reviewerPane), false);
     await wait(async () => (await lines(reviewerFile)).some(e => e.type === 'message' && e.message.role === 'assistant'));
     assert.ok(!(await readFile(reviewerFile, 'utf8')).includes('PRIVATE_AUTHOR_CONTEXT'));
+    const namingPids = (await lines(join(root, 'naming-pids.jsonl')));
+    assert.ok(namingPids.includes(firstAuthorPid));
+    assert.ok(!namingPids.includes(firstReviewerPid));
     const guide = await readFile(resolve(here, '../instructions.md'), 'utf8');
     const wire = (await lines(join(root, `verification-wire-${firstReviewerPid}.jsonl`)))[0];
     assert.deepEqual(wire.selectedModel, { provider: 'code-review-live', id: 'fixture' });
     assert.equal(wire.options.reasoning, 'low');
     const declaredTools = wire.messages.flatMap(message => message.role === 'system' ? (message.toolsAdded || []).map(tool => tool.name) : []);
     assert.ok(!declaredTools.includes('name_session'));
-    assert.ok(!declaredTools.includes('tuicr_review'));
     assert.ok(declaredTools.includes('edit'));
     assert.ok(declaredTools.includes('write'));
     const system = wire.messages.filter(message => message.role === 'system').map(message => [...(Array.isArray(message.content) ? message.content.filter(block => block.type === 'text').map(block => block.text) : [message.content]), ...Object.values(message.sections || {})].join('\n')).join('\n');
@@ -483,7 +484,6 @@ try {
                 assert.equal(entry.data.herdrSocket, isolation.socket);
                 assert.ok(entry.data.commands.includes('rename'));
                 assert.ok(!entry.data.tools.includes('name_session'));
-                assert.ok(!entry.data.tools.includes('tuicr_review'));
                 assert.ok(entry.data.tools.includes('edit'));
                 assert.ok(entry.data.tools.includes('write'));
             }

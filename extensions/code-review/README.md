@@ -56,7 +56,7 @@ These measurements used thinking off and do not guarantee every model, extension
 
 The reviewer has fresh history and normal configured resources. It uses reviewer defaults when configured, otherwise Pi's defaults. It does not copy the author's current model or thinking level. Normal tools remain available for owned temporary experiments. The review guide requires selected source to remain unchanged. This is not an operating-system sandbox.
 
-Reviewer processes use Pi's native `--exclude-tools name_session,tuicr_review`. These tools remain available to the author. Their extensions stay loaded in the reviewer, including `/rename` and saved-state restoration hooks. No fresh reviewer inherits the author's naming or Tuicr state. Resuming an already live reviewer only focuses it. To apply the flags to a reviewer running before this change, close its pane and resume its saved discussion.
+Independent reviewer sessions do not open a Hunk inbox or receive the author's walkthrough notes. The session namer checks `code-review.origin` before naming, restoring a tab alias, or handling `/rename`. A reviewer keeps its launcher-assigned session name and does not rename the shared Herdr tab. Resuming an already live reviewer only focuses it. To apply the flags to a reviewer running before this change, close its pane and resume its saved discussion.
 
 Set optional reviewer defaults in Pi's `settings.json`:
 

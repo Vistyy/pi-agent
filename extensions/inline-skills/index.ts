@@ -2,51 +2,27 @@ import { readFileSync } from "node:fs";
 import { dirname } from "node:path";
 
 import {
-	CustomEditor,
 	getMarkdownTheme,
 	parseSkillBlock,
 	SkillInvocationMessageComponent,
 	stripFrontmatter,
 	type ExtensionAPI,
-	type ExtensionContext,
 } from "@earendil-works/pi-coding-agent";
 import type { AutocompleteProvider } from "@earendil-works/pi-tui";
 
 import {
 	applyInlineSlashCompletion,
-	enableInlineSlashAutocomplete,
 	formatSkillBlock,
 	getInlineSlashPrefix,
 	planInlineSkills,
-	type InlineAutocompleteEditor,
 	type InlineSkill,
 } from "./logic.js";
 
 const INLINE_SKILL_MESSAGE_TYPE = "inline-skill-invocation";
 
-type EditorFactory = NonNullable<ReturnType<ExtensionContext["ui"]["getEditorComponent"]>>;
-type InlineEditorFactory = EditorFactory & { __inlineSkillsBaseFactory?: EditorFactory | null };
-
-function installInlineAutocompleteEditor(ctx: ExtensionContext): void {
-	const configured = ctx.ui.getEditorComponent() as InlineEditorFactory | undefined;
-	const baseFactory =
-		configured && Object.prototype.hasOwnProperty.call(configured, "__inlineSkillsBaseFactory")
-			? configured.__inlineSkillsBaseFactory ?? undefined
-			: configured;
-	const factory: InlineEditorFactory = (tui, theme, keybindings) => {
-		const editor = baseFactory
-			? baseFactory(tui, theme, keybindings)
-			: new CustomEditor(tui, theme, keybindings);
-		enableInlineSlashAutocomplete(editor as unknown as InlineAutocompleteEditor);
-		return editor;
-	};
-	factory.__inlineSkillsBaseFactory = baseFactory ?? null;
-	ctx.ui.setEditorComponent(factory);
-}
-
 function createInlineSkillProvider(current: AutocompleteProvider): AutocompleteProvider {
 	return {
-		triggerCharacters: current.triggerCharacters,
+		triggerCharacters: [...(current.triggerCharacters ?? []), "/"],
 
 		async getSuggestions(lines, cursorLine, cursorCol, options) {
 			const prefix = getInlineSlashPrefix(lines, cursorLine, cursorCol);
@@ -96,7 +72,6 @@ export default function inlineSkills(pi: ExtensionAPI): void {
 
 	pi.on("session_start", async (_event, ctx) => {
 		ctx.ui.addAutocompleteProvider((current) => createInlineSkillProvider(current));
-		installInlineAutocompleteEditor(ctx);
 	});
 
 	pi.on("input", async (event, ctx) => {

@@ -88,7 +88,6 @@ test("the registered author command saves a fresh reviewer without forwarding au
 	expect(start).toContain(started.link.reviewer.file);
 	expect(start).not.toContain("--model");
 	expect(start).not.toContain("--thinking");
-	expect(start.slice(start.indexOf("--exclude-tools"), start.indexOf("--exclude-tools") + 2)).toEqual(["--exclude-tools", "name_session,tuicr_review"]);
 	expect(started.errors).toEqual([]);
 });
 
@@ -363,7 +362,6 @@ test("saved-session resume reopens the same conversation without starting a new 
 	const calls = (await readFile(join(root, "herdr-calls.jsonl"), "utf8")).trim().split("\n").map((line) => JSON.parse(line));
 	const starts = calls.filter((args: string[]) => args[1] === "start");
 	expect(starts).toHaveLength(2);
-	for (const start of starts) expect(start.slice(start.indexOf("--exclude-tools"), start.indexOf("--exclude-tools") + 2)).toEqual(["--exclude-tools", "name_session,tuicr_review"]);
 	expect(starts[0]).toContain(started.link.reviewer.file);
 	expect(starts[1]).toContain(started.link.reviewer.file);
 	expect(calls.filter((args: string[]) => args[1] === "prompt")).toEqual([["agent", "prompt", "reviewer-pane", "Start review."]]);

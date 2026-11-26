@@ -14,9 +14,13 @@ export default function verificationProvider(pi: ExtensionAPI): void {
 	for (const model of models) model.compat = { supportsAdditionalTools: true, supportsMidConvoSystemMessages: true };
 	faux.setResponses(Array.from({ length: 100 }, () => async (context, options, _state, model) => {
 		const root = getAgentDir();
-		appendFileSync(join(root, `verification-wire-${process.pid}.jsonl`), `${JSON.stringify({ ...context, selectedModel: { provider: model.provider, id: model.id }, options })}\n`);
 		const input = context.messages.findLast(message => message.role === "user");
 		const text = contentText(input?.content ?? "");
+		if (text.startsWith("Name this coding-agent session.")) {
+			appendFileSync(join(root, "naming-pids.jsonl"), `${process.pid}\n`);
+			return fauxAssistantMessage('{"session":"Review verification","tab":"Review check"}');
+		}
+		appendFileSync(join(root, `verification-wire-${process.pid}.jsonl`), `${JSON.stringify({ ...context, selectedModel: { provider: model.provider, id: model.id }, options })}\n`);
 		const finalizing = text.includes("Finalize this review");
 		if (finalizing) {
 			await new Promise(done => setTimeout(done, 2_000));
@@ -54,7 +58,7 @@ export default function verificationProvider(pi: ExtensionAPI): void {
 	pi.on("session_start", async (_event, ctx) => {
 		const controlledBinary = join(getAgentDir(), "herdr-opening-control.mjs");
 		if (existsSync(controlledBinary)) process.env.HERDR_BIN_PATH = controlledBinary;
-		pi.appendEntry("code-review.verification-model", { provider: ctx.model?.provider, model: ctx.model?.id, thinkingLevel: pi.getThinkingLevel(), agentDir: getAgentDir(), herdrSocket: process.env.HERDR_SOCKET_PATH, commands: pi.getCommands().map(command => command.name), tools: pi.getActiveTools() });
+		pi.appendEntry("code-review.verification-model", { provider: ctx.model?.provider, model: ctx.model?.id, thinkingLevel: pi.getThinkingLevel(), agentDir: getAgentDir(), hunkInbox: process.env.HUNK_PI_INBOX, herdrSocket: process.env.HERDR_SOCKET_PATH, commands: pi.getCommands().map(command => command.name), tools: pi.getActiveTools() });
 		const gate = join(getAgentDir(), "hold-reviewer-startup");
 		if (!ctx.sessionManager.getBranch().some(entry => entry.type === "custom" && entry.customType === "code-review.origin") || !existsSync(gate)) return;
 		writeFileSync(join(getAgentDir(), "reviewer-startup-held.json"), JSON.stringify({ pid: process.pid }));

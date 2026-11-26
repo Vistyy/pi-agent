@@ -1,53 +1,26 @@
-# Web access
+# Personal web access for Pi
 
-A local Pi extension for searching the public web and reading known public URLs. It intentionally exposes only two tools:
+`web_search({query})` uses the existing personal `EXA_API_KEY`. It requests one cited answer and falls back once to compact search results for an unusable or retryable answer. It does not send the conversation or workspace.
 
-| Tool | Purpose |
-| --- | --- |
-| `web_search({query})` | Answer one focused query with cited public sources. |
-| `web_fetch({url, question?, maxChars?})` | Read a URL broadly or select evidence for a question. |
-| `web_fetch({contentRef, offset, maxChars?})` | Continue a truncated broad representation without another network request. |
+## Read a page
 
-Set `EXA_API_KEY` in the environment before using Exa-backed routes.
-
-## Design choices
-
-### Keep the agent-facing surface small
-
-Search accepts one query rather than provider selection or automatic query fan-out. Fetch owns URL routing internally, so the agent does not need separate content, GitHub, or continuation tools.
-
-### Prefer an answer, with one bounded fallback
-
-`web_search` tries Exa Answer first and accepts it only when it has usable text and a public citation. A retryable or unusable answer triggers at most one compact Exa Search fallback. Authentication, payment, rate-limit, and cancellation failures remain explicit.
-
-Search output is capped at 3,000 Unicode characters. Backend, cost, request, and fallback information stays in tool details instead of consuming model context.
-
-### Use Exa for pages, direct retrieval for exact GitHub content
-
-Focused ordinary-page fetches use fresh Exa highlights; broad fetches use fresh normalized text. Three GitHub forms bypass Exa:
-
-- `raw.githubusercontent.com` returns direct source text;
-- GitHub blob URLs are converted to raw content; and
-- `api.github.com` returns public JSON, decoding base64 GitHub Contents payloads.
-
-This preserves current source code and structured data without Exa extraction ambiguity, latency, or usage. Other GitHub pages still use Exa. Direct fetching remains restricted to recognized GitHub hosts and never sends GitHub credentials.
-
-### Bound context without making broad content unreachable
-
-Focused fetches default to 4,000 characters and are selected, non-exhaustive evidence. Broad fetches default to 6,000 characters. Callers may request 1,000–30,000 characters.
-
-A truncated broad representation receives a session-only `contentRef`. Continuation uses zero-based Unicode code-point offsets and performs no network request. References live in a bounded LRU and expire on eviction or session shutdown. `complete` refers only to the stored normalized representation, not necessarily every source byte.
-
-### Keep a narrow network boundary
-
-Initial URLs must be public HTTP(S) URLs without embedded credentials. Local and private destinations are rejected before submission. Direct requests are limited to recognized GitHub hosts, revalidate redirects, reject binary content, and enforce timeout and response-size limits. Retrieved content is marked as untrusted web data.
-
-## Validation
-
-```sh
-pnpm install --frozen-lockfile
-pnpm test
-pnpm typecheck
+```typescript
+web_fetch({ url: "https://nodejs.org/en/blog/release/v26.10.0" })
+web_fetch({ url: "https://example.com/guide", offset: 6000, maxChars: 12000 })
 ```
 
-The default test suite is deterministic and makes no live network calls.
+`offset` defaults to 0. `maxChars` defaults to 6000 and accepts 1000-30000. Both optional fields accept `null` as the default. Offsets and limits count Unicode code points, not bytes.
+
+The result includes the requested text slice, final URL, optional title, character range, and a continuation instruction when truncated. `maxChars` caps the page text, not the short metadata heading. Repeat the same URL with the returned `nextOffset` to continue. Each call fetches the page again, so a changing page can have different text between reads. There is no page cache or opaque reference to coordinate.
+
+HTML is parsed locally. The reader removes scripts and navigation elements, then extracts text from the main element, an article, or the body. It does not execute scripts. This is a readable representation, not a complete browser rendering. Text, Markdown, JSON, XML, and JavaScript source are returned as text. GitHub blob URLs are mapped to raw source.
+
+JavaScript-only pages, authenticated pages, PDFs, binary files, and bot-protected pages are not supported. JSON is returned as source text. GitHub Contents API base64 payloads are not decoded; use a blob or raw URL to read a file. Local keyword selection and the old `contentRef` continuation mode are not supported.
+
+## Network boundaries
+
+Page requests use Node's HTTP client. They carry no Copilot credentials, GitHub credentials, or cookies. The reader rejects credentials in URLs and local or private destinations. It validates DNS answers, pins those answers into the actual connection, and revalidates every redirect. Gzip, deflate, and Brotli responses are decoded within a 2 MB response limit. Fetches have a 20-second deadline, including DNS and response reading.
+
+A direct page request discloses its URL and ordinary connection information to the destination website. It does not send the page through a separate AI or extraction service.
+
+Run `pnpm install --frozen-lockfile`, `pnpm test` and `pnpm run typecheck` from this directory.

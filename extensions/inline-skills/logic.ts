@@ -11,45 +11,6 @@ export function getInlineSlashPrefix(
 	return match[1];
 }
 
-export interface InlineAutocompleteEditor {
-	handleInput(data: string): void;
-	getLines?(): string[];
-	getCursor?(): { line: number; col: number };
-	isShowingAutocomplete?(): boolean;
-	tryTriggerAutocomplete?(): void;
-}
-
-const INLINE_AUTOCOMPLETE_MARKER = "__inlineSkillsAutocompleteEnabled";
-
-export function enableInlineSlashAutocomplete(editor: InlineAutocompleteEditor): void {
-	const getLines = editor.getLines?.bind(editor);
-	const getCursor = editor.getCursor?.bind(editor);
-	const isShowingAutocomplete = editor.isShowingAutocomplete?.bind(editor);
-	const tryTriggerAutocomplete = editor.tryTriggerAutocomplete?.bind(editor);
-	if (!getLines || !getCursor || !isShowingAutocomplete || !tryTriggerAutocomplete) {
-		return;
-	}
-
-	const markedEditor = editor as InlineAutocompleteEditor & Record<string, unknown>;
-	if (markedEditor[INLINE_AUTOCOMPLETE_MARKER]) {
-		return;
-	}
-	markedEditor[INLINE_AUTOCOMPLETE_MARKER] = true;
-
-	const originalHandleInput = editor.handleInput.bind(editor);
-	editor.handleInput = (data: string) => {
-		originalHandleInput(data);
-		if (data.length !== 1 || !/[\/a-zA-Z0-9._-]/.test(data) || isShowingAutocomplete()) {
-			return;
-		}
-
-		const cursor = getCursor();
-		if (getInlineSlashPrefix(getLines(), cursor.line, cursor.col) !== undefined) {
-			tryTriggerAutocomplete();
-		}
-	};
-}
-
 export interface InlineSkill {
 	name: string;
 	location: string;

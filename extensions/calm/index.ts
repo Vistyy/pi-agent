@@ -1,260 +1,181 @@
-import type {
-  ExtensionAPI,
-  ExtensionContext,
-  ExtensionUIContext,
-} from "@earendil-works/pi-coding-agent";
-import type { TUI } from "@earendil-works/pi-tui";
-import { Type } from "typebox";
-import { Value } from "typebox/value";
-import { ACTIVITY_INTERVAL_MS, CalmActivity, calmActivityLines } from "./activity.js";
-import { loadCalmChatRuntime } from "./pi-runtime.js";
-import { calmPreferences } from "./preferences.js";
-import { attachCalmProjection, type CalmProjection, discoverCalmChat } from "./projection.js";
+import type { ExtensionAPI, ExtensionContext, MessageEndEvent, Theme, ToolRenderers } from "@earendil-works/pi-coding-agent";
+import { Box, Container, Spacer, Text, type Component } from "@earendil-works/pi-tui";
 
-type Mode =
-  | { readonly kind: "inactive" }
-  | { readonly kind: "starting"; readonly ui: ExtensionUIContext }
-  | { readonly kind: "unavailable"; readonly ui: ExtensionUIContext }
-  | {
-      readonly kind: "ready";
-      readonly ui: ExtensionUIContext;
-      readonly projection: CalmProjection;
-      enabled: boolean;
-    };
+const PREFERENCE = "pi-calm-preference";
 
-const ENTRY = "pi-calm-preference";
-const WIDGET = "pi-calm-activity";
-const Preference = Type.Object({ sessionId: Type.String(), on: Type.Boolean() });
+type RenderContext = Parameters<NonNullable<ToolRenderers["renderCall"]>>[2];
 
-function savedChoice(ctx: ExtensionContext): boolean | undefined {
-  const entries = ctx.sessionManager.getEntries();
-  const id = ctx.sessionManager.getSessionId();
+const fileName = (path: unknown) => (typeof path === "string" ? (path.split("/").filter(Boolean).pop() ?? path) : "");
 
-  for (let index = entries.length - 1; index >= 0; index -= 1) {
-    const entry = entries[index];
-
-    if (entry?.type !== "custom" || entry.customType !== ENTRY) continue;
-    if (Value.Check(Preference, entry.data) && entry.data.sessionId === id) return entry.data.on;
-  }
-
-  return undefined;
+function describe(name: string, args: Record<string, unknown> | undefined): string {
+	switch (name) {
+		case "bash":
+			return "Running a command";
+		case "read":
+			return `Reading ${fileName(args?.path)}`;
+		case "edit":
+		case "write":
+			return `Editing ${fileName(args?.path)}`;
+		case "web_search":
+			return "Searching the web";
+		case "web_fetch":
+			return URL.canParse(String(args?.url)) ? `Fetching ${new URL(String(args?.url)).hostname}` : "Fetching a page";
+		case "codemode":
+			return "Running a script";
+	}
+	const server = name.match(/^mcp__([^_]+)__/)?.[1];
+	return server ? `Using ${server[0].toUpperCase()}${server.slice(1)}` : `Running ${name}`;
 }
 
-function captureTui(ui: ExtensionUIContext): TUI {
-  let captured: TUI | undefined;
-  ui.setWidget("pi-calm-probe", (tui) => {
-    captured = tui;
-
-    return { render: () => [], invalidate() {} };
-  });
-  ui.setWidget("pi-calm-probe", undefined);
-
-  if (captured === undefined) throw new Error("the Pi TUI root is unavailable.");
-
-  return captured;
+function elapsed(ms: number): string {
+	const seconds = Math.floor(ms / 1000);
+	return seconds >= 60 ? `${Math.floor(seconds / 60)}m ${seconds % 60}s` : `${seconds}s`;
 }
 
-export default function calm(pi: ExtensionAPI): void {
-  const preferences = calmPreferences();
-  let mode: Mode = { kind: "inactive" };
-  let timer: ReturnType<typeof setInterval> | undefined;
-  let widget: { requestRender: () => void } | undefined;
+function shell(theme: Theme, context: RenderContext, partial: boolean, content: Component, spacer: "above" | "below"): Component {
+	const bg = (text: string) => theme.bg(partial ? "toolPendingBg" : context.isError ? "toolErrorBg" : "toolSuccessBg", text);
+	const body = new Box(context.outputPad, 0, bg);
+	body.addChild(content);
+	const gap = new Box(0, 0, bg);
+	gap.addChild(new Spacer(1));
+	const wrap = new Container();
+	wrap.addChild(spacer === "above" ? gap : body);
+	wrap.addChild(spacer === "above" ? body : gap);
+	return wrap;
+}
 
-  const stopTimer = (): void => {
-    if (timer !== undefined) clearInterval(timer);
-    timer = undefined;
-  };
+const divider = (theme: Theme): Component => ({
+	render: (width) => [theme.fg("dim", ` ${"─".repeat(Math.min(width - 2, 40))}`)],
+	invalidate: () => {},
+});
 
-  const clearWidget = (ui: ExtensionUIContext): void => {
-    stopTimer();
-    if (widget !== undefined) ui.setWidget(WIDGET, undefined);
-    widget = undefined;
-  };
+export default function calm(pi: ExtensionAPI) {
+	let on = true;
+	let ui: ExtensionContext["ui"] | undefined;
+	const rows = new Map<string, () => void>();
+	const running = new Map<string, string>();
+	let phase = "Thinking";
+	let runStart = 0;
+	let timer: ReturnType<typeof setInterval> | undefined;
+	const dividers = new Set<string>();
+	let lastToolCall: string | undefined;
+	let updated = false;
 
-  const syncActivity = (): void => {
-    if (mode.kind !== "ready") return;
-    const snapshot = activity.snapshot();
+	const track = (message: MessageEndEvent["message"]) => {
+		if (message.role === "user") {
+			lastToolCall = undefined;
+			updated = false;
+		}
+		if (message.role !== "assistant") return;
+		const hasText = message.content.some((part) => part.type === "text" && part.text.trim());
+		const calls = message.content.flatMap((part) => (part.type === "toolCall" ? [part.id] : []));
+		if (calls.length > 0) {
+			updated ||= hasText;
+			lastToolCall = calls.at(-1);
+			return;
+		}
+		if (lastToolCall && updated && hasText) {
+			dividers.add(lastToolCall);
+			rows.get(lastToolCall)?.();
+		}
+		lastToolCall = undefined;
+		updated = false;
+	};
 
-    if (!mode.enabled || snapshot.kind === "idle") {
-      clearWidget(mode.ui);
+	const show = () => {
+		if (!ui || !runStart || !on) return;
+		const current = [...running.values()].at(-1) ?? phase;
+		ui.setWorkingMessage(`${current} · ${elapsed(Date.now() - runStart)}`);
+	};
 
-      return;
-    }
+	const apply = () => {
+		ui?.setHiddenThinkingLabel(on ? "" : undefined);
+		if (on) show();
+		else ui?.setWorkingMessage();
+		for (const invalidate of [...rows.values()]) invalidate();
+	};
 
-    if (widget === undefined) {
-      const ui = mode.ui;
-      ui.setWidget(WIDGET, (tui) => {
-        const owned = { requestRender: () => tui.requestRender() };
-        widget = owned;
+	const toggle = (ctx: ExtensionContext) => {
+		on = !on;
+		ui = ctx.ui;
+		pi.appendEntry(PREFERENCE, { on });
+		apply();
+		ctx.ui.notify(on ? "Calm on" : "Calm off", "info");
+	};
 
-        return {
-          render: (width) =>
-            calmActivityLines(
-              activity.snapshot(),
-              performance.now(),
-              width,
-              ui.theme,
-              pi.getThinkingLevel(),
-            ),
-          invalidate() {},
-          dispose() {
-            if (widget === owned) widget = undefined;
-          },
-        };
-      });
-    } else widget.requestRender();
+	pi.registerToolRenderer((toolName, next) => {
+		const native = next();
+		return {
+			renderShell: "self",
+			renderCall(args, theme, context) {
+				rows.set(context.toolCallId, context.invalidate);
+				if (on) return dividers.has(context.toolCallId) ? divider(theme) : new Container();
+				context.state.call = native?.renderCall?.(args, theme, { ...context, lastComponent: context.state.call });
+				const fallback = new Text(`${theme.fg("toolTitle", theme.bold(toolName))} ${theme.fg("muted", JSON.stringify(args))}`, 0, 0);
+				return shell(theme, context, context.isPartial, context.state.call ?? fallback, "above");
+			},
+			renderResult(result, options, theme, context) {
+				if (on) return new Container();
+				context.state.result = native?.renderResult?.(result, options, theme, { ...context, lastComponent: context.state.result });
+				const text = result.content.flatMap((part) => (part.type === "text" ? [part.text] : [])).join("\n");
+				const fallback = new Text(theme.fg("toolOutput", options.expanded ? text : text.split("\n").slice(0, 10).join("\n")), 0, 0);
+				return shell(theme, context, options.isPartial, context.state.result ?? fallback, "below");
+			},
+		};
+	});
 
-    if (timer === undefined) {
-      timer = setInterval(() => widget?.requestRender(), ACTIVITY_INTERVAL_MS);
-      timer.unref();
-    }
-  };
+	pi.registerCommand("calm", { description: "Toggle Calm for this session", handler: async (_args, ctx) => toggle(ctx) });
+	pi.registerShortcut("ctrl+alt+c", { description: "Toggle Calm", handler: async (ctx) => toggle(ctx) });
 
-  const activity = new CalmActivity(syncActivity);
+	pi.on("session_start", async (_event, ctx) => {
+		ui = ctx.ui;
+		const saved = ctx.sessionManager
+			.getBranch()
+			.filter((entry) => entry.type === "custom" && entry.customType === PREFERENCE)
+			.at(-1);
+		dividers.clear();
+		lastToolCall = undefined;
+		updated = false;
+		for (const entry of ctx.sessionManager.getBranch()) if (entry.type === "message") track(entry.message);
+		on = !(saved?.type === "custom" && (saved.data as { on?: boolean } | undefined)?.on === false);
+		apply();
+	});
 
-  const sync = (): void => {
-    if (mode.kind !== "ready") return;
-    mode.projection.setEnabled(mode.enabled);
-    mode.ui.setWorkingVisible(!mode.enabled);
-    mode.ui.setStatus("calm", mode.enabled ? mode.ui.theme.fg("dim", "calm") : undefined);
-    syncActivity();
-  };
+	pi.on("agent_start", async (_event, ctx) => {
+		ui = ctx.ui;
+		runStart = Date.now();
+		phase = "Thinking";
+		running.clear();
+		show();
+		timer ??= setInterval(show, 1000);
+	});
 
-  const shutdown = (): void => {
-    const previous = mode;
-    mode = { kind: "inactive" };
-    stopTimer();
-    activity.clear();
+	pi.on("message_update", async (event) => {
+		if (event.message.role !== "assistant") return;
+		const next = event.message.content.at(-1)?.type === "text" ? "Responding" : "Thinking";
+		if (next === phase) return;
+		phase = next;
+		show();
+	});
 
-    if (previous.kind === "inactive") return;
-    clearWidget(previous.ui);
-    previous.ui.setStatus("calm", undefined);
+	pi.on("message_end", async (event) => track(event.message));
 
-    if (previous.kind === "ready") {
-      previous.projection.detach();
-      previous.ui.setWorkingVisible(true);
-    }
-  };
+	pi.on("tool_execution_start", async (event) => {
+		running.set(event.toolCallId, describe(event.toolName, event.args));
+		show();
+	});
 
-  const unavailable = (owner: Mode, message: string): void => {
-    if (mode !== owner || owner.kind === "inactive") return;
-    const ui = owner.ui;
-    shutdown();
-    mode = { kind: "unavailable", ui };
-    ui.notify(`Calm unavailable. ${message} Native transcript remains visible.`, "warning");
-  };
+	pi.on("tool_execution_end", async (event) => {
+		running.delete(event.toolCallId);
+		phase = "Thinking";
+		show();
+	});
 
-  pi.on("session_start", async (_event, ctx) => {
-    shutdown();
-
-    if (ctx.mode !== "tui") return;
-    const pending: Mode = { kind: "starting", ui: ctx.ui };
-    mode = pending;
-    let owner: Mode = pending;
-
-    try {
-      const saved = savedChoice(ctx);
-      const enabled = saved ?? (await preferences.load());
-      const runtime = await loadCalmChatRuntime();
-
-      if (mode !== pending) return;
-      const projection = attachCalmProjection(discoverCalmChat(captureTui(ctx.ui), runtime), {
-        runtime,
-        styleSeparator: (text) => ctx.ui.theme.fg("dim", text),
-        onIncompatible: (message) => {
-          const affected = owner;
-          queueMicrotask(() => unavailable(affected, message));
-        },
-      });
-      owner = { kind: "ready", ui: ctx.ui, projection, enabled };
-      mode = owner;
-
-      if (saved === undefined)
-        pi.appendEntry(ENTRY, { sessionId: ctx.sessionManager.getSessionId(), on: enabled });
-      if (!ctx.isIdle()) activity.start(performance.now());
-      sync();
-    } catch (error: unknown) {
-      unavailable(owner, error instanceof Error ? error.message : String(error));
-    }
-  });
-
-  pi.on("agent_start", () => {
-    if (mode.kind === "ready") activity.start(performance.now());
-  });
-  pi.on("message_update", (event) => {
-    if (mode.kind === "ready" && event.message.role === "assistant")
-      activity.message(event.assistantMessageEvent.type);
-  });
-  pi.on("tool_execution_start", (event) => {
-    if (mode.kind === "ready")
-      activity.toolStart(event.toolCallId, event.toolName, event.args, performance.now());
-  });
-  pi.on("tool_execution_end", (event) => {
-    if (mode.kind === "ready") activity.toolEnd(event.toolCallId);
-  });
-  pi.on("agent_settled", () => activity.settle());
-  pi.on("ui_prompt_start", () => {
-    if (mode.kind === "ready") activity.promptStart(performance.now());
-  });
-  pi.on("ui_prompt_end", () => activity.promptEnd());
-  pi.on("session_shutdown", shutdown);
-
-  const toggle = (ctx: ExtensionContext): void => {
-    if (mode.kind !== "ready" || ctx.mode !== "tui") {
-      ctx.ui.notify(
-        "Calm is unavailable in this session. Native transcript remains visible.",
-        "warning",
-      );
-      return;
-    }
-
-    pi.appendEntry(ENTRY, { sessionId: ctx.sessionManager.getSessionId(), on: !mode.enabled });
-    mode.enabled = !mode.enabled;
-    sync();
-    ctx.ui.notify(`Calm ${mode.enabled ? "on" : "off"} for this session.`, "info");
-  };
-
-  pi.registerShortcut("ctrl+alt+c", {
-    description: "Toggle Calm for this session",
-    handler: async (ctx) => toggle(ctx),
-  });
-
-  pi.registerCommand("calm", {
-    description:
-      "Toggle Calm for this session; /calm default on|off sets the default for new sessions",
-    getArgumentCompletions: (prefix) =>
-      ["default on", "default off"].flatMap((value) =>
-        value !== prefix && value.startsWith(prefix) ? [{ value, label: value }] : [],
-      ),
-    async handler(args, ctx) {
-      const command = args.trim();
-      const owner = mode;
-
-      if (command === "default on" || command === "default off") {
-        return preferences.save(command === "default on").then(
-          () => {
-            if (mode === owner)
-              ctx.ui.notify(
-                "Calm default saved for new sessions. This session is unchanged.",
-                "info",
-              );
-          },
-          (error: unknown) => {
-            if (mode === owner)
-              ctx.ui.notify(
-                `Could not save Calm preference. ${error instanceof Error ? error.message : String(error)}`,
-                "error",
-              );
-          },
-        );
-      }
-
-      if (command !== "") {
-        ctx.ui.notify("Usage: /calm or /calm default on|off", "warning");
-        return;
-      }
-
-      toggle(ctx);
-    },
-  });
+	pi.on("agent_settled", async () => {
+		clearInterval(timer);
+		timer = undefined;
+		runStart = 0;
+		running.clear();
+		ui?.setWorkingMessage();
+	});
 }
