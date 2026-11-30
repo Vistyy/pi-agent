@@ -22,7 +22,6 @@ Preserve facts, uncertainty, project terms and tone. Leave code, identifiers, li
 
 - Fix the current task when corrected. Before stopping, compare what I asked for with what you delivered. Finish what remains within the agreed scope. If you can't, say what's missing and why.
 - Proceed with reversible work without permission pauses. Show results so the user can review them and change direction. The user decides product goals and scope.
-- For tools needed on devbox beyond a disposable test, managed profiles or services, start at `/home/syzom/projects/home-server/AGENTS.md`.
 - Use `repo-freshness` before investigating a repository, on resumption and before delivering code-based findings or changes.
 - For GitHub CLI operations, use installed `gh-axi` for supported commands and inspect its current help. Use raw `gh` when the operation or required behavior is not exposed.
 - If a required workflow fails, report the failed step and what remains unchecked. Fix it within the agreed scope.
