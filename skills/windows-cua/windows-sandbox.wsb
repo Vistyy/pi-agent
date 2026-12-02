@@ -1,0 +1,13 @@
+<Configuration>
+  <ClipboardRedirection>Disable</ClipboardRedirection>
+  <MappedFolders>
+    <MappedFolder>
+      <HostFolder>%LOCALAPPDATA%\CuaSandbox\0.70.7</HostFolder>
+      <SandboxFolder>C:\CuaTools</SandboxFolder>
+      <ReadOnly>true</ReadOnly>
+    </MappedFolder>
+  </MappedFolders>
+  <LogonCommand>
+    <Command>C:\CuaTools\cua-driver.exe serve</Command>
+  </LogonCommand>
+</Configuration>

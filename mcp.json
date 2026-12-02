@@ -1,7 +1,7 @@
 {
   "mcpServers": {
     "windows-desktop": {
-      "description": "Use Cua for requested Windows desktop tasks on syzomhq. Prefer background window actions. Ask before taking focus or replacing the clipboard.",
+      "description": "Cua for the user's real Windows desktop on syzomhq. For guest app tests, use the windows-cua skill. Prefer background window actions. Ask before taking focus or replacing the clipboard.",
       "command": "ssh",
       "args": [
         "-T",
