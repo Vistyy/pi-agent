@@ -83,5 +83,6 @@ Preserve facts, uncertainty, project terms and tone. Leave code, identifiers, li
 - Report what was verified, what remains uncertain and any blocked checks. Do not report a proxy as a pass.
 - When verification fails, inspect the observation method before inferring a system failure.
 - If two fixes based on the same assumption fail the same check, state that assumption and test it before trying a third fix. Choose an observation that would differ if the assumption were false. If the evidence disproves it, remove your candidate fixes that depended on it.
-- Correct task-caused failures before claiming completion.
-- Report other failures and blockers without silently expanding the task.
+- Treat warnings as findings even when a command succeeds. Fix warnings and errors introduced by the change, then rerun the check. Correct other task-caused failures before claiming completion.
+- Report pre-existing or upstream diagnostics and other blockers without silently expanding the task.
+- Before suppressing a diagnostic, weakening a check, or accepting an unresolved warning or error as fine, explain the diagnostic and the narrowest proposed exception. Get the user's explicit approval for that specific exception.
