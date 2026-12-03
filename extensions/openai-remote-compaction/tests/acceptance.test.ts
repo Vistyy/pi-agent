@@ -351,7 +351,7 @@ describe("persisted Pi acceptance lifecycle", () => {
                   models: [
                     { slug: "gpt-5.6-luna", comp_hash: "family-1" },
                     { slug: "gpt-5.6-sol", comp_hash: "family-1" },
-                    { slug: "gpt-5.5", comp_hash: "family-2" },
+                    { slug: "gpt-5.6-terra", comp_hash: "family-2" },
                   ],
                 }),
                 { status: 200, headers: { ETag: '"catalog-1"' } },
@@ -385,7 +385,7 @@ describe("persisted Pi acceptance lifecycle", () => {
       const modelRuntime = await ModelRuntime.create({ credentials, modelsPath: null });
       const original = getModel("openai-codex", "gpt-5.6-luna")!;
       const compatible = getModel("openai-codex", "gpt-5.6-sol")!;
-      const incompatible = getModel("openai-codex", "gpt-5.5")!;
+      const incompatible = getModel("openai-codex", "gpt-5.6-terra")!;
       const settingsManager = SettingsManager.inMemory({
         transport: "sse",
         compaction: { enabled: true, reserveTokens: 100, keepRecentTokens: 1 },
