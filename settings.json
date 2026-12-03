@@ -6,7 +6,7 @@
     "pstack-principles"
   ],
   "defaultProvider": "openai-codex",
-  "defaultModel": "gpt-6.2-sol",
+  "defaultModel": "gpt-6.2-astra",
   "defaultThinkingLevel": "medium",
   "sessionNamer": {
     "model": "openai-codex/gpt-6-luna",
