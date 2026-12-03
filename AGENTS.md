@@ -22,7 +22,7 @@ Preserve facts, uncertainty, project terms and tone. Leave code, identifiers, li
 
 - Fix the current task when corrected. Before stopping, compare what I asked for with what you delivered. Finish what remains within the agreed scope. If you can't, say what's missing and why.
 - Proceed with reversible work without permission pauses. Show results so the user can review them and change direction. The user decides product goals and scope.
-- Use `repo-freshness` before investigating a repository, on resumption and before delivering code-based findings or changes.
+- For repository work, check the local branch, target revision and working tree. Fetch only when the task depends on current remote state.
 - For GitHub CLI operations, use installed `gh-axi` for supported commands and inspect its current help. Use raw `gh` when the operation or required behavior is not exposed.
 - If a required workflow fails, report the failed step and what remains unchecked. Fix it within the agreed scope.
 
@@ -63,12 +63,13 @@ Preserve facts, uncertainty, project terms and tone. Leave code, identifiers, li
 - Follow repository-specific verification guidance when present.
 - Before handing our code to a reviewer or committing it, inspect the task diff against its actual base. Apply the same check to direct cleanup requests. Remove unnecessary code or tests introduced by the change. Preserve agreed behavior and unrelated edits. Leave a clean diff alone.
 - For a commit-only request, clean only what the user asked to commit. If they asked for staged changes, use the staged diff and leave unrelated unstaged edits unstaged. Check the final diff that will actually be committed.
-- Before calling our code or behavior-changing configuration ready, run `self-review` with a fresh agent. Its assessment is separate from exercising the changed behavior. If the review cannot run, report it as outstanding.
+- After your own checks, run `self-review` before handing over code, behavior-changing configuration or a final evidence-backed write-up that someone will act on or share externally. If the fresh review cannot run, report it as outstanding. Your own checks do not replace it.
 
 ### Outcomes
 
 - Verify task outputs against the real artifact, actual values, and direct process liveness. Do not treat cached or derived proxies, self-reports, or compilation alone as proof.
-- Verify changed behavior and affected user workflows end to end through supported entry points and affected real integrations. Focused tests support diagnosis and regression protection, not a substitute for that proof.
+- Exercise affected workflows end to end on the build and integrations the claim is about. Use supported entry points. For a reported failure, start from the cited case. Observe the result, including any promised side effect at its destination. Focused tests support this check but do not replace it.
+- For a visual change, inspect the rendered states against the intended design. For an interaction change, perform the task with the intended input method and judge how it feels. Use screenshots for appearance and a recording or trace when the transition matters.
 - Before treating a result from a test fixture, shortcut, or similar flow as evidence about the real flow, list how its setup differs from the real path. If a difference could change the result, use the real path, or report the result as limited to that setup.
 - Assert observable outcomes, not private structure or helper calls. Do not copy production logic into the expected result.
 
@@ -76,12 +77,12 @@ Preserve facts, uncertainty, project terms and tone. Leave code, identifiers, li
 
 - When a bug has a cheap, reliable reproduction, run the same regression check on the broken version and after the fix. Confirm it fails for the reported reason before trusting the pass. If you cannot show the failure first, say what you verified instead.
 - Run an existing check if it covers the requested behavior. If you need to repeat the same check and no existing command covers it, script it. For a one-off check, show the command or manual steps and the observed result.
-- Keep tests and verification tools when their ability to catch future failures outweighs the cost of maintaining them. Use temporary scripts for one-off evidence.
+- Keep a permanent test when the failure it catches is worth its setup and maintenance. Use the simplest test that can observe that failure. Keep coverage at another layer when it catches a different regression: correct arithmetic, for example, does not prove that the result was saved or displayed correctly. Use temporary checks for one-off evidence.
 - Commit verification evidence only for large or complex work requiring a later audit trail.
 
 ### Failures
 
-- Report what was verified, what remains uncertain and any blocked checks. Do not report a proxy as a pass.
+- At handoff, identify the artifact or build, the environment, the action you took and the result you observed. Show the evidence that supports the claim. If a necessary check was blocked, name the remaining check and what it would establish. Do not report a proxy as a pass.
 - When verification fails, inspect the observation method before inferring a system failure.
 - If two fixes based on the same assumption fail the same check, state that assumption and test it before trying a third fix. Choose an observation that would differ if the assumption were false. If the evidence disproves it, remove your candidate fixes that depended on it.
 - Treat warnings as findings even when a command succeeds. Fix warnings and errors introduced by the change, then rerun the check. Correct other task-caused failures before claiming completion.

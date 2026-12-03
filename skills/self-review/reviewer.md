@@ -6,6 +6,8 @@ Review the locations, requirements and intended behavior in the supplied brief. 
 
 For a committed range, read the exact base and head with `git show <sha>:<path>`, `git diff <base> <head>` or `git worktree add --detach <temp dir> <head>`, even when the working checkout differs. For uncommitted changes, include staged, unstaged, deleted and untracked files in the current checkout. For explicit paths, inspect behavior and design within that scope.
 
+Independently exercise the path that establishes the main behavior claim when feasible. For a final evidence-backed write-up, check its material claims against the cited primary evidence. Assess whether that evidence supports the proposed action or conclusion. Say what you directly observed and which material claims you could not verify.
+
 Keep the reviewed source unchanged. Never run `git checkout` or `git switch` in the user's repositories. Do not apply fixes, commit, push, publish feedback or start other reviewers. Owned temporary experiments are allowed.
 
 ## Finding threshold
