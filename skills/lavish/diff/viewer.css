@@ -1,0 +1,371 @@
+:root {
+  color-scheme: dark;
+  --lv-bg: #232136;
+  --lv-panel: #2a273f;
+  --lv-line: #514d64;
+  --lv-ink: #edeaf7;
+  --lv-dim: #b9b5ca;
+  --lv-accent: #9ccfd8;
+  --lv-focus: #f6c177;
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+  background: var(--lv-bg);
+  color: var(--lv-ink);
+}
+body {
+  margin: 0;
+}
+[hidden] {
+  display: none !important;
+}
+.lv-shell,
+.lv-shell *,
+.lv-note,
+.lv-note * {
+  box-sizing: border-box;
+}
+.lv-shell {
+  max-width: 1420px;
+  margin: auto;
+  padding: clamp(16px, 3vw, 40px);
+}
+.lv-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 12px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--lv-line);
+}
+.lv-header b {
+  font-size: 1.15rem;
+}
+.lv-shell :is(button, input, textarea, select),
+.lv-note :is(button, textarea) {
+  font: inherit;
+  color: inherit;
+}
+.lv-shell button,
+.lv-note button,
+#lv-layout,
+#lv-filterFiles {
+  background: var(--lv-panel);
+  border: 1px solid var(--lv-line);
+  border-radius: 5px;
+  padding: 6px 10px;
+}
+.lv-shell :is(button, summary, select),
+.lv-note button {
+  cursor: pointer;
+}
+.lv-shell :is(button, summary):hover,
+.lv-note button:hover {
+  background: #393552;
+}
+.lv-header nav button {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+}
+.lv-header [aria-pressed='true'] {
+  border-bottom-color: currentColor;
+  color: #c4a7e7;
+  font-weight: 650;
+}
+.lv-shell :is(button, input, textarea, select, summary, a):focus-visible,
+.lv-note :focus-visible {
+  outline: 2px solid var(--lv-focus);
+  outline-offset: 2px;
+}
+#lv-full h1 {
+  margin: 0;
+  font-size: clamp(30px, 4vw, 47px);
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+}
+#lv-comparison,
+#lv-noteAt {
+  color: var(--lv-dim);
+  font:
+    600 0.85rem/1.5 ui-monospace,
+    monospace;
+  overflow-wrap: anywhere;
+  margin: 4px 0 12px;
+}
+.lv-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0;
+}
+.lv-tools label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.lv-tools :is(select, button) {
+  font-size: 0.88rem;
+}
+.lv-columns {
+  display: grid;
+  grid-template-columns: minmax(155px, 22%) minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+}
+.lv-changes {
+  min-width: 0;
+}
+.lv-columns:has(> #lv-fileList:not([open])) {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+#lv-fileList:not([open]) {
+  position: static;
+  justify-self: start;
+}
+#lv-fileList {
+  border: 1px solid var(--lv-line);
+  border-radius: 5px;
+  background: var(--lv-panel);
+  position: sticky;
+  top: 8px;
+  max-height: calc(100vh - 16px);
+  overflow: auto;
+}
+#lv-fileList > summary {
+  padding: 8px;
+  font-weight: 650;
+}
+#lv-fileCount {
+  color: var(--lv-dim);
+  font-size: 0.8rem;
+}
+.lv-filter {
+  display: block;
+  padding: 2px 8px 8px;
+  color: var(--lv-dim);
+  font-size: 0.84rem;
+}
+#lv-filterFiles {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  background: var(--lv-bg);
+}
+#lv-paths {
+  display: grid;
+  gap: 1px;
+  padding: 0 4px 6px;
+}
+#lv-paths button {
+  text-align: left;
+  font:
+    13px/1.35 ui-monospace,
+    monospace;
+  overflow-wrap: anywhere;
+  padding: 5px;
+  border: 0;
+  background: transparent;
+}
+#lv-paths button:hover,
+#lv-paths button[aria-current] {
+  background: #403b55;
+  color: var(--lv-accent);
+}
+.lv-help,
+#lv-receipt,
+#lv-noFiles,
+#lv-offline {
+  color: var(--lv-dim);
+  font-size: 0.88rem;
+  margin: 0 0 6px;
+}
+#lv-receipt {
+  color: var(--lv-accent);
+}
+#lv-receipt:empty {
+  display: none;
+}
+#lv-rawPanel {
+  display: block;
+  margin-bottom: 12px;
+}
+#lv-rawText,
+.lv-note textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  color: var(--lv-ink);
+  background: var(--lv-panel);
+  border: 1px solid var(--lv-line);
+  padding: 7px;
+  border-radius: 4px;
+}
+#lv-rawText {
+  font:
+    13px/1.45 ui-monospace,
+    monospace;
+}
+#lv-files .file {
+  margin-bottom: 6px;
+  border: 1px solid var(--lv-line);
+  border-radius: 5px;
+  overflow: hidden;
+  scroll-margin-top: 8px;
+}
+#lv-files summary {
+  background: var(--lv-panel);
+  padding: 9px;
+  overflow-wrap: anywhere;
+}
+#lv-files summary strong {
+  font:
+    600 0.91rem/1.4 ui-monospace,
+    monospace;
+}
+#lv-files .kind {
+  color: var(--lv-dim);
+  font-size: 0.8rem;
+  margin-left: 8px;
+  white-space: nowrap;
+}
+.lv-fileinfo {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 3px 9px;
+  color: var(--lv-dim);
+  font-size: 0.82rem;
+}
+.lv-fileinfo button {
+  color: var(--lv-accent);
+  padding: 3px 0;
+  border: 0;
+  text-decoration: underline;
+  background: transparent;
+}
+.lv-binary {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  padding: 8px 12px;
+  font-size: 0.88rem;
+}
+.lv-binary img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+}
+.diffroot {
+  display: block;
+  min-width: 0;
+  overflow: auto;
+  background: #24292e;
+  --diffs-font-size: 13px;
+  --diffs-line-height: 20px;
+}
+.diffroot .lv-gutter {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+}
+.diffroot button.linebutton {
+  display: block;
+  min-width: 3ch;
+  min-height: 19px;
+  background: transparent;
+  color: inherit;
+  padding: 0 3px;
+  border: 0;
+  border-radius: 0;
+  text-align: right;
+  font: inherit;
+  line-height: inherit;
+}
+.diffroot button.linebutton:hover,
+.diffroot button.linebutton:focus {
+  background: #49445b;
+  color: white;
+  outline-offset: -2px;
+}
+.diffroot [data-line].highlight {
+  background-color: #443d36 !important;
+  box-shadow: inset 3px 0 var(--lv-focus);
+}
+.review-note {
+  color: #eeeaf6;
+  background: #353047;
+  border-left: 3px solid #c4a7e7;
+  font:
+    normal 0.88rem/1.4 system-ui,
+    sans-serif;
+  white-space: normal;
+  padding: 5px 9px;
+}
+.review-note strong {
+  color: #c4a7e7;
+}
+.lv-note {
+  color: var(--lv-ink);
+  background: var(--lv-panel);
+  border: 1px solid var(--lv-line);
+  border-radius: 8px;
+  width: min(440px, calc(100vw - 24px));
+  padding: 18px;
+}
+.lv-note::backdrop {
+  background: #12101dbd;
+}
+.lv-note blockquote {
+  margin: 0 0 10px;
+  padding-left: 8px;
+  border-left: 2px solid var(--lv-line);
+  font:
+    13px/1.4 ui-monospace,
+    monospace;
+  overflow-wrap: anywhere;
+  max-height: 6em;
+  overflow: auto;
+}
+.lv-note label {
+  font-weight: 650;
+}
+.lv-note form > div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 10px;
+}
+#lv-queue {
+  border-color: var(--lv-accent);
+  color: var(--lv-accent);
+}
+#lv-queue:disabled {
+  opacity: 0.5;
+}
+@media (max-width: 680px) {
+  .lv-shell {
+    padding: 14px;
+  }
+  .lv-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  #lv-fileList {
+    position: static;
+    max-height: 45vh;
+  }
+  .diffroot {
+    --diffs-font-size: 12px;
+  }
+  #lv-files summary strong {
+    font-size: 0.84rem;
+  }
+}

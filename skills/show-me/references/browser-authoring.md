@@ -34,7 +34,7 @@ Do not reduce the explanation's depth merely to keep the implementation short. R
 
 ## Package for Lavish
 
-Before writing HTML, read the installed `lavish-axi --help` and each applicable `lavish-axi playbook <id>`. Use the current CLI for publication and the feedback lifecycle rather than assuming an older command contract. Follow `show-me`'s delivery instructions.
+Use [Lavish](../../lavish/SKILL.md) for current playbooks, private delivery and the feedback lifecycle.
 
 Keep authoring sources and local assets outside product source unless the user requested a repository change. Use as many source files as the explanation warrants. Package them for the review surface afterward. Keep local assets beside the published HTML and use relative paths.
 

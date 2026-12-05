@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title><!-- title --></title>
+    <style>
+      /* viewer css */
+    </style>
+  </head>
+  <body>
+    <!-- diff sprite -->
+    <main class="lv-shell">
+      <header class="lv-header">
+        <b><!-- project --></b>
+        <nav aria-label="Review view">
+          <button type="button" id="lv-storyTab" hidden>Walkthrough</button
+          ><button type="button" id="lv-diffTab">Full diff <span id="lv-count"></span></button>
+        </nav>
+      </header>
+      <section id="lv-story"><!-- story --></section>
+      <section id="lv-full" hidden aria-labelledby="lv-diffTitle">
+        <h1 id="lv-diffTitle">Full diff</h1>
+        <p id="lv-comparison"></p>
+        <div class="lv-tools">
+          <label
+            >View
+            <select id="lv-layout">
+              <option value="unified">Unified</option>
+              <option value="split">Side by side</option>
+            </select></label
+          ><button type="button" id="lv-fold">Collapse all</button
+          ><button type="button" id="lv-expand">Expand all</button
+          ><button type="button" id="lv-rawToggle" aria-controls="lv-rawPanel" aria-expanded="false">
+            Raw patch
+          </button>
+        </div>
+        <label id="lv-rawPanel" hidden
+          >Git patch<textarea id="lv-rawText" rows="6" readonly spellcheck="false"></textarea>
+        </label>
+        <div class="lv-columns">
+          <details id="lv-fileList" open>
+            <summary>Changed files <span id="lv-fileCount"></span></summary>
+            <label class="lv-filter"
+              >Filter paths<input
+                type="search"
+                id="lv-filterFiles"
+                autocomplete="off"
+                placeholder="Name or directory"
+            /></label>
+            <nav id="lv-paths" aria-label="Changed files"></nav>
+          </details>
+          <div class="lv-changes">
+            <p class="lv-help">Select a line number to leave a note.</p>
+            <div id="lv-receipt" role="status"></div>
+            <p id="lv-noFiles" hidden></p>
+            <div id="lv-files"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <dialog id="lv-note" class="lv-note">
+      <form id="lv-noteForm">
+        <p id="lv-noteAt"></p>
+        <blockquote id="lv-quote"></blockquote>
+        <label for="lv-noteBody">Review note</label><textarea id="lv-noteBody" rows="3" required></textarea>
+        <p id="lv-offline" hidden>Open in Lavish to queue a note.</p>
+        <div>
+          <button type="button" id="lv-cancel">Cancel</button
+          ><button type="submit" id="lv-queue">Queue in Lavish</button>
+        </div>
+      </form>
+    </dialog>
+    <!-- diff templates -->
+    <script type="application/json" id="lv-data">
+      <!-- data -->
+    </script>
+    <script>
+      /* viewer js */
+    </script>
+  </body>
+</html>
