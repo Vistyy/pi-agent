@@ -1,18 +1,27 @@
 ---
 name: self-improve
-description: Use when the user flags a mistake for prevention, says a previous fix did not hold, or the same mistake has happened twice. Also use when asked to look back over a conversation for lessons or to find recurring mistakes in a repository. An ordinary correction does not start an audit.
+description: >-
+  Investigate and prevent an agent mistake when the user invokes /skill:self-improve, flags a failure for prevention, reports a failed earlier fix, or requests a retrospective. Also use when the same mistake recurs. One incident is enough. An ordinary correction alone is not a request for an audit.
 ---
 
-# Prevent mistakes from recurring
+# Prevent the next occurrence
 
-**A correction during another task:** Fix the current work. If the user flagged the mistake for prevention or it has recurred, mark what happened and what should have happened in one sentence in the conversation. If the user says it was fixed before, treat that as their report until you check the earlier fix. Continue the task. Return to the mark at the end unless the user asks to handle prevention now.
+**Invoking this skill or asking for prevention means investigate now**, including when the command appears alongside a correction. Don't turn it into a reminder for the end of the task. Correct the immediate work when needed, but a corrected artifact or a promise to remember is not a prevention result.
 
-**A requested conversation retrospective:** Start the review now, even if the user has not identified a mistake. Inspect the active conversation for missed checks, unsupported assumptions and work the user had to ask for twice. Cite the action or message behind each finding. If using a saved transcript, verify the session identity and workspace and follow the active branch. Do not count discarded attempts as actions on that branch. If you cannot verify the branch, use the visible exchange and say what you could not check. Do not search unrelated chats.
+For an ordinary correction, fix the task. If the mistake has recurred, mark what happened and what should have happened, then return to prevention at the end unless the user asks for it now.
 
-**A requested repository audit:** Look for incidents in the named repository's commits, reverts and review discussions. State the history range you inspected and any sources you could not access. Call a mistake recurring only when you can identify two distinct occurrences, not two mentions of one incident. Do not require the user to supply examples. Use past conversations only when the user identifies them.
+## Follow the evidence
 
-For prevention, find what allowed the mistake. If a safeguard exists, check whether it missed the case or never ran. Propose a change where it would prevent recurrence. Prefer a type or executable check over a reminder when it can enforce the decision. Say what would change, where, and how to verify it. If no lasting change is justified, say why and close the mark.
+Start with the reported case, what the user intended, the action the agent took, and the actual result. For a retrospective, do not wait for the user to provide examples. Read decisions and feedback where the work happened: a saved artifact review may hold the conversation that chat only summarizes. Verify session identity, workspace and active branch when using saved transcripts. If evidence is missing, say what can and cannot be established. Don't search unrelated private history.
 
-If the same project-specific coding mistake occurred in two distinct cases and the right choice depends on context, check for an existing standard. If no standard applies and a type or executable check cannot enforce the choice, use [coding-standards](../coding-standards/SKILL.md) to propose a scoped rule. Show both cases and ask for approval before writing the rule.
+For a repository audit, inspect the named repository's commits, reverts and review discussions. State the range and gaps. Two mentions of one event do not make a recurrence; require two distinct occurrences only to call it recurring.
 
-A correction authorizes fixing the current work, not changing future policy. An audit or retrospective authorizes investigation, not implementation. Get approval for each proposed lasting remedy, including changes to product code outside the current fix. After approval, show that a new check rejects the original mistake and accepts a valid case. Report when the original incident cannot be replayed.
+## Test what allowed it
+
+Check the earlier fix before assuming it held. Was the safeguard missing, contradictory, not loaded, loaded but not followed, or run against the wrong thing? Choose an observation that distinguishes the plausible causes. Do not claim a root cause that the evidence cannot distinguish.
+
+Prefer using or repairing an existing check, removing conflicting guidance, or replacing a misleading instruction before adding a rule. Put a new safeguard where it can change the outcome. If the same project-specific coding mistake happened in two distinct cases, check existing standards; propose a scoped judgment rule with [Coding standards](../coding-standards/SKILL.md) only if a type or executable check cannot enforce the choice.
+
+Run an existing safeguard if that settles the case. Carry an authorized repair through verification. A correction or retrospective alone doesn't authorize changing future policy. For each proposed lasting remedy, show the replacement, who it affects and how to prove it, and obtain approval unless it was already given. After approval, show that the check rejects the original mistake and accepts a valid case, or state why replay is impossible. Loading new wording proves delivery, not better model behavior. Additional agent trials require separate agreement.
+
+End with what now prevents the mistake, the exact remedy awaiting a decision, or the remaining uncertainty and the next check. If the evidence warrants no lasting change, say why.

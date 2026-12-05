@@ -36,7 +36,7 @@ Skills can provide a method, consulted reference, or complete workflow. For prin
 
 Choose model invocation when the agent should select the skill during normal work. Choose explicit-only invocation when the user should decide when to run it. Read [Pi mechanics](references/pi-mechanics.md) when creating a skill or changing names, frontmatter, invocation policy, placement, or discovery.
 
-Write a concise description that states the job and its distinct trigger cases. Put discovery criteria in the description, not solely in the body that is loaded afterward. Include a boundary when a plausible neighboring request would otherwise select the wrong skill. Avoid keyword lists that broaden the job beyond its intended scope.
+Write a concise description that states the job and its distinct trigger cases. Put invocation criteria in the skill's description, not in `AGENTS.md` or a list in another skill. Name it from another workflow only when a specific step relies on it. Include a boundary when a plausible neighboring request would otherwise select the wrong skill. Avoid keyword lists that broaden the job beyond its intended scope.
 
 Define routing by task purpose and affected resources. Do not gate loading on vague size or complexity labels such as "substantive", "non-trivial", or "routine". Small changes still qualify when the task is in scope. Scale the work after loading the guidance.
 

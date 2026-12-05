@@ -65,13 +65,13 @@ Preserve facts, uncertainty, project terms and tone. Leave code, identifiers, li
 - Follow repository-specific verification guidance when present.
 - Before handing our code to a reviewer or committing it, inspect the task diff against its actual base. Apply the same check to direct cleanup requests. Remove unnecessary code or tests introduced by the change. Preserve agreed behavior and unrelated edits. Leave a clean diff alone.
 - For a commit-only request, clean only what the user asked to commit. If they asked for staged changes, use the staged diff and leave unrelated unstaged edits unstaged. Check the final diff that will actually be committed.
-- After your own checks, run `self-review` before handing over code, behavior-changing configuration or a final evidence-backed write-up that someone will act on or share externally. If the fresh review cannot run, report it as outstanding. Your own checks do not replace it.
+- After your own checks, obtain a fresh independent review before handing over code, behavior-changing configuration or a final evidence-backed write-up that someone will act on or share externally. If the fresh review cannot run, report it as outstanding. Your own checks do not replace it.
 
 ### Outcomes
 
 - Verify task outputs against the real artifact, actual values, and direct process liveness. Do not treat cached or derived proxies, self-reports, or compilation alone as proof.
-- Exercise affected workflows end to end on the build and integrations the claim is about. Use supported entry points. For a reported failure, start from the cited case. Observe the result, including any promised side effect at its destination. Focused tests support this check but do not replace it.
-- For a visual change, inspect the rendered states against the intended design. For an interaction change, perform the task with the intended input method and judge how it feels. Use screenshots for appearance and a recording or trace when the transition matters.
+- Exercise the affected workflow end to end on the build and integrations the claim is about. For a reported failure, start with the cited case. Trace shared behavior to its other uses. Drive the relevant states through supported entry points, using the project's existing verification path where available. Observe the result at its destination. Name material gaps rather than treating an untried path as a pass. Focused tests support this check but do not replace it.
+- For UI changes, compare the affected views with the agreed design and with each other. Perform changed interactions with the intended input method and judge how they feel, including on return to saved work when relevant. Use screenshots for appearance and a recording or trace when a transition matters. An exact visual match needs a repeatable comparison against the agreed reference.
 - Before treating a result from a test fixture, shortcut, or similar flow as evidence about the real flow, list how its setup differs from the real path. If a difference could change the result, use the real path, or report the result as limited to that setup.
 - Assert observable outcomes, not private structure or helper calls. Do not copy production logic into the expected result.
 
