@@ -6,6 +6,7 @@
 
 # Core config
 !AGENTS.md
+!/UI_DESIGN.md
 !SYSTEM.md
 !APPEND_SYSTEM.md
 !settings.json

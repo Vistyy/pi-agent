@@ -1,5 +1,7 @@
 # Agent instructions
 
+Before designing, implementing or reviewing a user interface, read `~/.pi/agent/UI_DESIGN.md`.
+
 ## Communication
 
 - Show me what matters visually by default, without waiting for me to ask. Use text when it explains the result better.
@@ -41,7 +43,7 @@ Preserve facts, uncertainty, project terms and tone. Leave code, identifiers, li
 - Weigh readability, simplicity and maintenance alongside functionality. When a change invalidates an assumption behind the current design, reconsider the design before extending it. Fix a proven problem within scope; bring me the concrete case and trade-off if it changes scope or supported behavior.
 - Prefer code that explains itself. If a necessary constraint cannot be expressed clearly in code, ask before adding an implementation comment.
 - Before designing a solution, agree with me on the problem: what it is, who it affects, its constraints, and what done looks like. Then design within that framing and bring me only the decisions it does not settle.
-- For open-ended design work, study good examples of the actual task before settling on a direction. Show the references and what you would borrow or reject. Compare different ways someone could complete or understand the same task, not just restylings of one idea. Show them visually in the project's design language. If the difference is in the interaction, let me try each one.
+- For open-ended design work, study good examples of the actual task before settling on a direction. Show the references and what you would borrow or reject. Compare different approaches to the task.
 - Build for current needs and concrete failure cases. Justify extra code or prose: what would simplifying make materially harder or riskier, and for whom? Share code when callers must follow the same rule. If the source suffices, skip the recap; link if needed.
 - For an operation that can retry, verify that running it twice reaches the intended state without duplicating effects. Interrupt it after each step that changes state and rerun it from that point. Each retry must reach the intended state without manual cleanup. If a run leaves a lock or claim, verify that recovery distinguishes abandoned work from live work. If a newer valid change can intervene, replay the old operation and verify that it preserves the newer change.
 - Model external API responses with only the fields current callers need. Do not copy the full upstream model or add mappings for unused fields.
@@ -71,7 +73,6 @@ Preserve facts, uncertainty, project terms and tone. Leave code, identifiers, li
 
 - Verify task outputs against the real artifact, actual values, and direct process liveness. Do not treat cached or derived proxies, self-reports, or compilation alone as proof.
 - Exercise the affected workflow end to end on the build and integrations the claim is about. For a reported failure, start with the cited case. Trace shared behavior to its other uses. Drive the relevant states through supported entry points, using the project's existing verification path where available. Observe the result at its destination. Name material gaps rather than treating an untried path as a pass. Focused tests support this check but do not replace it.
-- For UI changes, compare the affected views with the agreed design and with each other. Perform changed interactions with the intended input method and judge how they feel, including on return to saved work when relevant. Use screenshots for appearance and a recording or trace when a transition matters. An exact visual match needs a repeatable comparison against the agreed reference.
 - Before treating a result from a test fixture, shortcut, or similar flow as evidence about the real flow, list how its setup differs from the real path. If a difference could change the result, use the real path, or report the result as limited to that setup.
 - Assert observable outcomes, not private structure or helper calls. Do not copy production logic into the expected result.
 
