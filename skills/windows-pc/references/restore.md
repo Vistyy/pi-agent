@@ -17,7 +17,7 @@ Run this in Bash. It prints a folder ready to transfer; it does not contact the 
   printf '%s  driver.zip\n' f87e5e57ef3e5657e5f7ad34e3195c3bbac7e496cde41bd2d9b63ba836d95956 | sha256sum --check -
   mkdir -p "CuaSandbox/$version"
   python3 -m zipfile -e driver.zip "CuaSandbox/$version"
-  cp "$HOME/.pi/agent/skills/windows-cua/windows-sandbox.wsb" CuaSandbox/
+  cp "$HOME/.pi/agent/skills/windows-pc/windows-sandbox.wsb" CuaSandbox/
   printf '%s/CuaSandbox\n' "$stage"
 )
 ```

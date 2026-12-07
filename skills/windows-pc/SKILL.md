@@ -1,11 +1,22 @@
 ---
-name: windows-cua
-description: Use Cua for Windows GUI work on syzomhq. Use this when testing a Windows app or installer in Windows Sandbox, restoring or launching the guest driver, or deciding whether a desktop action belongs on the guest or the user's real PC.
+name: windows-pc
+description: >-
+  Use when a request needs the user's Windows PC: inspect processes or settings, run a host command, or interact with a native app. Also use to test a Windows app or installer in Windows Sandbox or to set up its guest driver.
 ---
 
-# Choose the Windows desktop before acting
+# Choose the Windows target before acting
 
-**Test Windows apps and installers in the guest by default.** Pi's `windows-desktop` MCP server drives the **real PC**. Use it for requested host actions or to start a guest test. Pi has no always-connected `windows-sandbox` MCP server. Keep the existing SSH connection to host Cua; it isn't a general command shell. Prefer background actions and ask before taking focus or replacing the user's clipboard. An inactive window can still obscure their work.
+For command output from the real PC, use noninteractive SSH from devbox instead of launching a terminal through Cua. Replace `whoami` with the requested command:
+
+```sh
+ssh -nT -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=5 -i ~/.ssh/syzomhq_piops piops@100.73.220.68 whoami
+```
+
+This runs as `syzomhq\piops`, a standard account with its own profile. Its `HKCU` is not the desktop user's registry, and some process details may be inaccessible. If the task requires that user's session or elevation, don't silently switch accounts or pop up a window.
+
+For GUI actions on the real PC, use the `windows-desktop` Cua connection. Its separate SSH login serves the driver, not a shell. Target the app in the background. Ask before taking focus, putting even an inactive window over the user's work, or replacing the clipboard.
+
+Test Windows apps and installers in the guest by default. There is no always-connected `windows-sandbox` MCP server.
 
 ## Run a guest batch from devbox
 
