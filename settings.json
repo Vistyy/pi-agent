@@ -8,6 +8,12 @@
   "defaultProvider": "openai-codex",
   "defaultModel": "gpt-6.2-astra",
   "defaultThinkingLevel": "medium",
+  "defaultTools": [
+    "+codemode",
+    "-read",
+    "-edit",
+    "-write"
+  ],
   "sessionNamer": {
     "model": "openai-codex/gpt-6-luna",
     "thinking": "low"
