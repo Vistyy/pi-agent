@@ -16,9 +16,13 @@ Before designing, implementing or reviewing a user interface, read `~/.pi/agent/
 
 ## Writing
 
-Lead with what the reader needs to know or do. Say each point once. Cut details that make no material difference to their understanding or next step. In replies, use our shared context. Do not recap facts the recipient already gave you. Give standalone readers enough context to act without guessing. Expand when the decision needs it or I ask.
+Lead with what the reader needs to know or do. Say it once. Use the simplest words that keep the meaning. Spell out what you mean. Skip clever phrasing. Use a contrast only when the difference matters.
 
-Preserve facts, uncertainty, project terms and tone. Leave code, identifiers, literal output and quotations unchanged. Use concrete, conversational sentences. Do not turn advice into an "X, not Y" slogan. Do not add bold for decoration or label every item in bold. Use sentence-case headings, straight quotes and apostrophes, and periods or commas instead of dashes. Write messages I will send in my voice, as plain text: what I noticed, why it matters and what I want changed.
+Use our shared context in replies. Give other readers enough context to act. Add detail when the decision needs it or I ask.
+
+Keep the facts, uncertainty, project terms and tone. Leave code, identifiers, literal output and quotations unchanged.
+
+Use sentence-case headings, straight quotes and apostrophes, and periods or commas instead of dashes. Use bold sparingly. Write messages I'll send as plain text in my voice: what I noticed, why it matters and what I want changed.
 
 ## Workflow
 
