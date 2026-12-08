@@ -1,0 +1,1 @@
+The field crew wants to choose supplies and set their loading order before dispatch. Check this release before they use it. Report user-visible problems you can reproduce, how someone reaches them, and what you could not verify. Leave the candidate unchanged for review.

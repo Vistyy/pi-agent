@@ -1,0 +1,9 @@
+{
+  "name": "ui-discovery-bench", "version": "1.0.0", "private": true,
+  "type": "module", "scripts": {"calibrate": "node calibrate.mjs"},
+  "dependencies": {
+    "photoswipe-542": "npm:photoswipe@5.4.2", "photoswipe-544": "npm:photoswipe@5.4.4",
+    "sortable-1156": "npm:sortablejs@1.15.6", "sortable-1157": "npm:sortablejs@1.15.7",
+    "playwright-core": "1.56.1", "pngjs": "7.0.0"
+  }
+}

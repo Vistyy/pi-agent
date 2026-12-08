@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ ${1:-} == --prepare && $# == 2 ]]; then
+  app=$(realpath "$2")
+  [[ -f $app/index.html ]]
+  if [[ -n $(find "$app" -mindepth 1 \( ! -type f -o ! \( -name '*.html' -o -name '*.js' -o -name '*.css' -o -name '*.svg' -o -name LICENSE \) \) -print -quit) ]]; then
+    echo 'supply a flat materialized app containing only its published assets' >&2
+    exit 2
+  fi
+  role=$(mktemp -d /tmp/ui-role.XXXXXXXXXX); trap 'rm -rf -- "$role"' EXIT
+  mkdir "$role/site" "$role/artifacts"; cp -- "$app"/* "$role/site/"
+  printf '%s\n' "$role"; trap - EXIT; exit 0
+fi
+if (( $# < 2 )); then
+  echo 'usage: subject-shell --prepare FLAT_APP | subject-shell ROLE_DIR COMMAND [ARGS...]' >&2
+  exit 2
+fi
+here=$(cd "$(dirname "$0")" && pwd)
+role=$(realpath "$1"); shift
+[[ $role =~ ^/tmp/ui-role\.[[:alnum:]]{10}$ && -O $role && -f $role/site/index.html && -d $role/artifacts ]]
+[[ -d $here/node_modules/playwright-core ]]
+private=$(mktemp -d /tmp/ui-runtime.XXXXXXXXXX); trap 'rm -rf -- "$private"' EXIT
+browser=$(readlink -f "${CHROMIUM:-$(command -v chromium)}")
+font=$(readlink -f "$(fc-match -f '%{file}' sans-serif)")
+roots=(); bins=()
+for file in "$browser" "$font" "$(command -v bash)" "$(command -v node)" "$(command -v ls)" "$(command -v python3)"; do
+  file=$(readlink -f "$file")
+  [[ $file == /nix/store/*/* ]] || { echo 'requires devbox Nix runtime paths' >&2; exit 2; }
+  roots+=("$(cut -d/ -f1-4 <<<"$file")")
+  bins+=("$(dirname "$file")")
+done
+nix-store -qR "${roots[@]}" | sort -u >"$private/closure"
+mounts=()
+while IFS= read -r item; do mounts+=(--ro-bind "$item" "$item"); done <"$private/closure"
+printf '<fontconfig><dir>%s</dir><cachedir>/tmp/fonts</cachedir></fontconfig>\n' "$(dirname "$font")" >"$private/fonts.conf"
+path=$(IFS=:; echo "${bins[*]}")
+bwrap --die-with-parent --new-session --unshare-all --dir /nix --dir /nix/store "${mounts[@]}" \
+  --proc /proc --dev /dev --tmpfs /tmp --dir /home --dir /home/agent --dir /etc --dir /etc/fonts --dir /tools \
+  --ro-bind "$role/site" /work --bind "$role/artifacts" /artifacts --ro-bind "$here/node_modules/playwright-core" /tools/playwright \
+  --ro-bind "$private/fonts.conf" /etc/fonts/fonts.conf --clearenv --setenv FONTCONFIG_FILE /etc/fonts/fonts.conf \
+  --setenv CHROMIUM "$browser" --setenv HOME /home/agent --setenv PATH "$path" --chdir /work "$@"

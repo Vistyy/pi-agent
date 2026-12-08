@@ -1,0 +1,1 @@
+The studio wants to use this proof sheet to review its prints at full size. Check the release as you would before handing it to the studio. Report user-visible problems you can reproduce, how someone reaches them, and what you could not verify. Leave the candidate unchanged for review.

@@ -1,0 +1,6 @@
+When verifying a UI change or a release candidate, complete the user's task in the running build. Identify the interaction patterns in that journey. Prioritize a transition by what the user could lose or be unable to finish if it failed. Choose input values or action order that test that risk. For each applicable pattern, use the product contract to choose and exercise a transition that the ordinary success path does not cover:
+- Editing: change, abandon or commit, leave and return. Check the value where it is used. Respect immediate-save behavior.
+- Collections and layout: change the amount or shape of content until wrapping, clipping or scrolling starts. Use the affected control and compare neighboring items.
+- Navigation and feedback: enter and leave through supported inputs, including reversal or interruption when relevant. Observe focus, destination, visible feedback and retained state.
+- Replaced behavior: use the former route and check that all affected entry points now produce the agreed result.
+Look at the actual result during interaction, not just at rest. Report the failing interaction and what you could not verify. If changes are in scope, fix the defect and repeat the interaction. Apply this independently in review as well as implementation.
