@@ -25,4 +25,6 @@ Keep the approved browser clone as the starting point for the next change. Recor
 
 ## Verification
 
-Compare the affected views with the agreed design and with each other. For a native journey, repeat it on the target device with the same inputs, viewport size, and text scale as the browser reference. Perform changed interactions with the intended input method and judge how they feel, including on return to saved work when relevant. Use screenshots for appearance and a recording or trace when a transition matters. Claim a pixel-perfect match only for states where repeatable image comparisons show no difference.
+Compare the affected views with the agreed design and each other. When comparing with a browser reference, match the inputs, viewport size, and text scale. Exercise changed interactions with the intended input method, including on return to saved work when relevant. Use screenshots for appearance and a recording or trace when a transition matters. Claim a pixel-perfect match only for states where repeatable image comparisons show no difference.
+
+For Android Compose, a host render is sufficient for app layout. A host test is sufficient for an app-level interaction when it exercises the actual control and observes the visible change. Use a target device for Android system behavior, physical input feel, or device parity. For other interfaces, judge how changed interactions feel; repeat other native journeys on the target device.
