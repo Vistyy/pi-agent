@@ -25,7 +25,7 @@ NOISE = [
                 re.IGNORECASE),
      'pending result: update the body when the result arrives instead.'),
     (re.compile(r"\bRun the\b[^.\n]{0,40}\b(?:pipelines?|unit tests?|component tests?|test projects?)\b", re.IGNORECASE),
-     'rerunning CI is not a QA note: describe a scenario on the target build and its expected result.'),
+     'rerunning CI is not a QA note: describe a scenario in a deployed environment and its expected result.'),
 ]
 
 

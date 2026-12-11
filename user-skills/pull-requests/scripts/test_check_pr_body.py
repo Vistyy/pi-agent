@@ -20,7 +20,7 @@ class PrBodyCheckTests(unittest.TestCase):
 
     def test_accepts_source_paths_and_reviewer_entry_points(self):
         body = 'Changed `src/api/Mapper.cs`. Test `/v1/members/me` at http://localhost:3000.\n'
-        body += 'CI: https://github.com/example/repo/actions/runs/123\n'
+        body += 'CI: https://dev.azure.com/team/project/_build/results?buildId=123\n'
         result = subprocess.run([sys.executable, str(CHECK)], input=body, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0)
 
@@ -39,8 +39,11 @@ class PrBodyCheckTests(unittest.TestCase):
                 self.assertIn('Line 1:', result.stderr)
 
     def test_accepts_behavior_evidence_and_qa_notes(self):
-        body = ('On the local build, reopening the planner retained both saved portions.\n'
-                'On the affected build the import reported 1 failed / 24 passed / 26 skipped records.\n')
+        body = ('In DEV, a new-membership order completed and its Communications API call went through the internal APIM hostname.\n'
+                'Regression tests invoke both registered clients with different internal and external URLs.\n'
+                'Missing internal configuration fails the existing options validation.\n'
+                'In SIT, sign up with a card and confirm the member receives a PIN.\n'
+                'The ticket reported 1 failed / 24 passed / 26 skipped functional scenarios in the DLQ run.\n')
         result = subprocess.run([sys.executable, str(CHECK)], input=body, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
 

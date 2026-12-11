@@ -24,12 +24,13 @@ Give the reviewer the work itself; omit your own conclusions, verification notes
 
 ## Run the reviewer
 
+Set the reviewer by writing one `provider/model` value to the agent directory's `reviewer-models` file.
+
 Run from the current working directory:
 
 ```sh
-reviewer=openai-codex/gpt-6.2-sol
-if [ "$PI_MODEL" = gpt-6.2-sol ]; then reviewer=openai-codex/gpt-6.2-astra; fi
-pi --no-session --model "$reviewer" --thinking medium -p \
+reviewer=$(cat "${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}/reviewer-models") || exit 1
+pi --no-session --model "${reviewer:?No reviewer configured in reviewer-models}" --thinking medium -p \
   "Read <this skill's directory>/reviewer.md as your review guide and <brief file> as your brief. Review the changes described in the brief, following the review guide."
 ```
 

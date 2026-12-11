@@ -11,6 +11,7 @@
 !APPEND_SYSTEM.md
 !settings.json
 !models.json
+!/reviewer-models
 !/mcp.json
 !pstack-models.json
 !keybindings.json
