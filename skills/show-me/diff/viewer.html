@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title><!-- title --></title>
+    <style>
+      /* viewer css */
+    </style>
+  </head>
+  <body>
+    <!-- diff sprite -->
+    <main class="lv-shell">
+      <header class="lv-header">
+        <div class="lv-brand">
+          <b><!-- project --></b>
+          <span id="lv-comparison" class="lv-meta"></span>
+        </div>
+        <nav class="lv-tabs" aria-label="Review view">
+          <button type="button" id="lv-storyTab" hidden>Walkthrough</button
+          ><button type="button" id="lv-splitTab" hidden>Split</button
+          ><button type="button" id="lv-diffTab">Full diff <span id="lv-count"></span></button>
+        </nav>
+      </header>
+      <div id="lv-workspace" class="lv-workspace">
+        <section id="lv-story"><!-- story --></section>
+        <section id="lv-full" hidden aria-labelledby="lv-diffTitle">
+          <div class="lv-diffbar">
+            <h1 id="lv-diffTitle" class="lv-sr-only">Full diff</h1>
+            <div class="lv-tools">
+              <label
+                >View
+                <select id="lv-layout">
+                  <option value="unified">Unified</option>
+                  <option value="split">Side by side</option>
+                </select></label
+              ><button type="button" id="lv-fold">Collapse all</button
+              ><button type="button" id="lv-expand">Expand all</button
+              ><button type="button" id="lv-rawToggle" aria-controls="lv-rawPanel" aria-expanded="false">
+                Raw patch
+              </button>
+            </div>
+            <div class="lv-progress" id="lv-progress" aria-live="polite">
+              <span id="lv-viewedCount"></span>
+              <span class="lv-progress-track"><span id="lv-progressFill" class="lv-progress-fill"></span></span>
+            </div>
+          </div>
+          <label id="lv-rawPanel" hidden
+            >Git patch<textarea id="lv-rawText" rows="6" readonly spellcheck="false"></textarea>
+          </label>
+          <div class="lv-columns">
+            <details id="lv-fileList" open>
+              <summary>Changed files <span id="lv-fileCount"></span></summary>
+              <label class="lv-filter"
+                ><span class="lv-sr-only">Filter paths</span
+                ><input
+                  type="search"
+                  id="lv-filterFiles"
+                  autocomplete="off"
+                  placeholder="Filter files (/)"
+              /></label>
+              <nav id="lv-paths" aria-label="Changed files"></nav>
+            </details>
+            <div class="lv-changes">
+              <p class="lv-help">
+                Click any line number to queue a Lavish note · <kbd>j</kbd>/<kbd>k</kbd> next/prev file ·
+                <kbd>v</kbd> mark viewed
+              </p>
+              <div id="lv-receipt" role="status"></div>
+              <p id="lv-noFiles" hidden></p>
+              <div id="lv-files"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+    <dialog id="lv-note" class="lv-note">
+      <form id="lv-noteForm">
+        <p id="lv-noteAt"></p>
+        <blockquote id="lv-quote"></blockquote>
+        <label for="lv-noteBody">Review note</label><textarea id="lv-noteBody" rows="3" required></textarea>
+        <p id="lv-offline" hidden>Open in Lavish to queue a note.</p>
+        <div>
+          <button type="button" id="lv-cancel">Cancel</button
+          ><button type="submit" id="lv-queue">Queue in Lavish</button>
+        </div>
+      </form>
+    </dialog>
+    <!-- diff templates -->
+    <script type="application/json" id="lv-data">
+      <!-- data -->
+    </script>
+    <script>
+      /* viewer js */
+    </script>
+  </body>
+</html>

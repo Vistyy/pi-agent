@@ -30,7 +30,7 @@ Use a fresh name and the default isolated launch for a disposable check. With `u
 ```bash
 (
   set -e
-  unset CHROME_DEVTOOLS_AXI_{MCP_SERVER_URL,BROWSER_URL,AUTO_CONNECT,USER_DATA_DIR,CHROME_ARGS,PORT}
+  unset CHROME_DEVTOOLS_AXI_{MCP_SERVER_URL,BROWSER_URL,AUTO_CONNECT,USER_DATA_DIR,CHROME_ARGS,PORT,HEADED}
   session=$(uuidgen)
   export CHROME_DEVTOOLS_AXI_SESSION="check-${session:?}"
   readonly CHROME_DEVTOOLS_AXI_SESSION

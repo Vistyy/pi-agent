@@ -55,4 +55,4 @@ Record structural/loading results separately from real-task evidence. A skill th
 
 ## Basis
 
-These mechanics were checked against Pi 0.99.1. For another version, verify any differences against the installed runtime.
+These mechanics are documented in the installed Pi 1.8.0 skills reference. For another version, verify any differences against the installed runtime.

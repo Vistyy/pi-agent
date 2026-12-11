@@ -1,44 +1,27 @@
 # Follow up on a pull request
 
-Work on existing PRs through the requested endpoint. Do not start follow-up automatically when opening a PR. This skill does not authorize merging, auto-merge, production deployment, or bypassing approvals and protections.
+Never merge, enable auto-merge, deploy to production, bypass protections, or run `gh-axi stack submit` (always enables auto-merge) or stack merge.
 
-## 1. Set scope and inspect
+## 1. Inspect and watch
 
-Choose the scope that matches the request:
-- **Check:** inspect once and report. Do not change code, threads, workflow runs, or deployments.
-- **Address feedback:** investigate requested findings and make authorized corrections. Do not add unrelated CI or deployment work.
-- **Drive:** address requested blockers and watch until merge-ready, a human decision is needed, or the user stops the task.
+Identify repo, PR, owning branch, base/head revisions, and dependent PRs (work lowest unmerged PR upward; re-read base after a parent merges). Use the [observer](references/watcher.md): `status` for one-shot checks, `wait --until review` for automated-reviewer readiness (`gh pr checks --watch` covers checks, not requested reviewers). Keep watches in the foreground unless a tracked completion-aware facility runs them.
 
-Identify the repository, requested PRs, owning branches, dependencies, current head and base revisions, and permissions. Preserve unrelated local changes and avoid duplicating another actor's watch.
+## 2. GitHub Actions
 
-Use the [PR observer](references/watcher.md) to inspect checks, unresolved threads, and GitHub readiness. Read its usage before running it. Use installed `gh-axi` for other supported GitHub operations and inspect its current help. Use raw `gh` when a required operation or guard is missing. Before classifying findings, read the full review discussions. Observer excerpts are not enough.
+Diagnose failing GitHub runs with `gh-axi run view <id> --log-failed` / `gh-axi run watch <id>` and inspect logs and tested merge refs before classifying. For transient failures, allow at most one authorized rerun before diagnosing further.
 
-For Check, report the current state and stop. Missing information is unknown, not a pass.
+Before dispatching any authorized dev workflow, verify its trigger, ref, target environment, and side effects; confirm the resulting run matches the intended revision.
 
-## 2. Resolve scoped blockers
+If a run is waiting on a protected GitHub environment, inspect its pending deployments with `gh api repos/OWNER/REPO/actions/runs/RUN_ID/pending_deployments`. Report the environment and run link. A pending check alone does not establish that approval is needed; leave approval to the user. Recheck the revision after any new push.
 
-For blockers within scope, inspect conflicts first. Then investigate review findings and checks as requested. Consult the reference for the work needed:
-- [Review triage](references/review-triage.md) for deciding whether to fix, dismiss, or ask about a finding.
-- [Checks and development deployment](references/checks-and-deployment.md) for diagnosing checks or running authorized verification workflows.
+## 3. Triage review findings
 
-Fix proven issues on the owning branch. Establish a reproducer when appropriate, verify the corrected behavior, and batch related fixes before an authorized commit or push. Re-read PR state afterward.
+Read the full review thread and cited code at the current revision before classifying:
 
-For dependent PRs, work from the lowest unmerged PR upward within scope. Report an out-of-scope blocking parent. Re-read dependencies after another actor merges a PR; do not assume retargeting preserved the intended base. If the owning PR is already merged, report the follow-up needed rather than rewriting history or silently opening a new PR.
+- **Fix:** Evidence proves a real bug, security, privacy, data, or maintainability defect within scope. Fix on the owning branch, verify, and run `self-review` on the delta before pushing (confirm the exact push, including in `Drive` mode). When an external reviewer (human or bot like Bugbot/Copilot) catches a confirmed bug that slipped past our own checks or `self-review`, report it explicitly as an **escape** with its impact and why we missed it (missing rule, rule not followed, or unreviewed edit).
+- **Dismiss:** Current code, callers, and contracts disprove the claim or show intentional scope. Never dismiss security, auth, billing, data, migration, or concurrency concerns without proof.
+- **Ask:** Escalate product trade-offs, permissions, acceptable risk, or ambiguous requirements after resolving inspectable facts.
 
-Resolve conflicts against the affected callers and contracts. Rebase or retarget only within the agreed workflow, and confirm force-pushes. Do not reset unrelated work or reshape a stack to obtain green checks.
+When authorized to reply or resolve threads, cite the fix SHA or concise disproof using body files or structured JSON payloads (never shell interpolation). Resolve a thread only once addressed or disproven.
 
-## 3. Verify the current revision
-
-Record the tested head, base, workflow and run identities, and evidence. Reassess affected verification when the head or base changes. Older green checks, matching patch IDs, and commit subjects do not prove unchanged behavior. Do not describe the same agent's checks as independent review.
-
-Keep CI, required reviews, mergeability, unresolved blockers, and verification of the affected user workflow separate. A GitHub readiness candidate is not proof of product behavior. Confirm expected workflows and repository-specific rules before reporting merge-readiness.
-
-If authorized to edit the PR description, align it with the published change and actual verification. Follow the repository template and [PR description guidance](references/pr-description.md), including its reviewer-audience filter and bundled body check.
-
-## 4. Watch through the requested endpoint
-
-For a requested watch, use the observer's bounded wait and result guidance. Use its review endpoint when the user wants the PR ready for human review rather than merge-ready. Do not add another polling loop. Diagnose reported blockers, make authorized fixes, then resume the watch. After a timeout or interruption, inspect current PRs, runs, and watcher state before resuming.
-
-Keep the watch in the foreground unless a tracked facility reliably notifies this agent on completion. Do not install a scheduler or claim monitoring without a live feedback path. Answer intervening questions without forgetting the requested watch.
-
-Stop at the agreed endpoint, a human-only approval or decision, lost access, or an explicit stop. Merge-ready is not permission to merge or queue a merge. Report the current revisions, checks and reviews, findings addressed with evidence, verification actually completed, remaining blockers, and required human action.
+Stop at the agreed endpoint, a human-only decision/approval, lost access, or explicit stop. If updating the PR body, follow [PR description](references/pr-description.md) and run `check-pr-body.py`.

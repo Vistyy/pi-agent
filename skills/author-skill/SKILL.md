@@ -53,6 +53,7 @@ Choose ordered steps, consulted reference, or both. For steps, state the require
 - Keep instructions needed by all cases in the main file. Move case-specific details into references with explicit conditions for reading them.
 - Keep a concept's definition, conditions, and exceptions together. Preserve conditions when splitting or shortening instructions.
 - Give each meaning one authoritative home. Link to existing skills and structural sources rather than copying their rules, configuration, or commands.
+- For domain or project reference skills, record only what cannot be cheaply verified from code, OpenAPI, or live read-only queries (cross-system invariants, undocumented external-system quirks, out-of-workspace consumers, and hard-to-find pointers). Point to code or live queries for volatile details (handler lists, feature-flag states, queue counts) so references do not rot.
 - Prefer direct actions and positive target behavior. Keep explicit restrictions where safety or correctness requires them.
 - Explain a reason when it changes a decision or prevents misuse. Omit explanations that only repeat the instruction.
 - Match precision to the task: permit judgment where valid approaches vary; specify exact sequences or tested scripts where operations are fragile.
@@ -61,30 +62,20 @@ Choose ordered steps, consulted reference, or both. For steps, state the require
 
 For helpers, show the invocation, inputs, expected outputs, prerequisites, and cleanup responsibilities. Read unfamiliar source instructions and scripts before incorporating or running them. Keep permissions and side effects consistent with the job described to the user.
 
-Trace each supported case through the draft. Confirm its inputs, decisions or actions, referenced resources, and expected result are specified, with no unresolved placeholders or dependence on this chat.
+Trace each supported case through the draft. Confirm its inputs, decisions or actions, referenced resources, and expected result are specified, with no unresolved placeholders, hardcoded local paths, internal skill step references, or dependence on this chat.
 
 ## 4. Validate the real package
 
 Use the native checks in [Pi mechanics](references/pi-mechanics.md). Inspect the actual files, referenced resources, and discovery diagnostics. Verify the description advertised to the model and delivery through `/skill:<name>` separately.
 
-Run changed helpers through their supported interfaces and inspect their real outputs and side effects. Use the repository's verification guidance and independent expected results. Test a structural contract when something actually depends on it; do not pin incidental prose just to make a test pass.
+Run changed helpers through their supported interfaces and inspect their real outputs and side effects. For repo-specific operational skills, record the verified commit SHA (or code-drift check) and include a real-incident replay check when available. Test a structural contract when something actually depends on it; do not pin incidental prose.
 
-Remove unused placeholders and check that packaging does not introduce unrelated changes. For direct ports, compare the result with the source outside the declared adaptations.
-
-Finish when native loading, resource references, and affected helpers are verified, or the blocked checks are explicitly reported. These checks establish packaging, not instruction quality or improved triggering.
+Finish when native loading, resource references, and affected helpers are verified, or the blocked checks are explicitly reported. Packaging checks do not establish instruction quality or unprompted triggering.
 
 ## 5. Exercise and revise
 
-Use an authorized real task representing an intended case. Start with explicit invocation to check execution; check unprompted selection separately if that outcome matters. Add a relevant boundary or failure case when it can be exercised safely. Reuse available verification tools rather than building a benchmark framework by default.
+Exercise an authorized real task representing an intended case (and a boundary or failure case when safe). Check unprompted selection separately if it matters. Inspect the actual output or state, and review the execution record when a step is skipped or routing misfires.
 
-Inspect the produced artifact or resulting state, not merely the agent's summary. Review the execution record when a skipped step, unnecessary work, or routing problem needs explanation. Use observable checks for objective outputs and human review for subjective qualities.
+When the agent does something unwanted, change or remove the instruction, example, or template that led to it before adding a new restriction. Keep one instruction per behavior. Do not present self-review, command expansion, or a simulated run as proof of improved model behavior, and report what was exercised versus left untested.
 
-Revise from actual failures and feedback. Fix the general cause without tailoring the skill only to the prompts used.
-
-When the agent does something unwanted, find the instruction, example, or template that leads to it, and change or remove that. For example, an instruction to name who decides each open question produced "(tech lead or architect)" labels; removing that clause fixed it. Add a restriction only when nothing in the instructions explains the behavior and describing the wanted behavior does not prevent it. Keep one instruction per behavior, so that no rule contradicts another. Bundle repeated helpers when observed use justifies them. Remove redundant instructions; treat claims that a rule is a no-op as unproven unless behavior has been compared.
-
-Single-agent execution is a useful sanity check, not an independent comparison. Report what was exercised, what was only reviewed, and what remains untested. Do not present self-review, command expansion, or a simulated model as evidence that a new skill improves model performance.
-
-Additional model runs, independent comparisons, paid services, or external actions require the appropriate authorization. If a meaningful trial cannot run within scope, leave the quality claim open rather than fabricating evidence.
-
-Finish with the implemented files, important design choices, verification evidence, and remaining limits. Commit or publish only through the agreed workflow.
+Finish with the implemented files, key design choices, verification evidence, and remaining limits.

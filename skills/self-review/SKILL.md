@@ -1,9 +1,9 @@
 ---
 name: self-review
 description: >-
-  Use after the author's checks, before handing over code, behavior-changing configuration or a final evidence-backed write-up that someone will act on or share externally. Also use when the user asks for independent review of our work. Not for routine answers or drafts still being discussed.
-  Run a fresh Pi reviewer without the author conversation. Assess correctness, end-to-end behavior, the evidence for claims, product intent, simplicity, design, vagueness and detail preferences.
-  Not for assessing a selected pull request, regardless of who wrote it. For that assessment the user invokes /skill:pr-review.
+  Use after the author's checks, before handing over non-trivial, stateful, risky, or externally shared code, behavior-changing configuration, or evidence-backed write-ups. Also use when the user asks for independent review of our work. Skip for routine answers, small straightforward edits, or drafts still being discussed.
+  Run a fresh reviewer via the Pi CLI in bash (not a subagent tool), without the author conversation. Assess real bugs, design and product choices, and codebase-rot patterns (test bloat, narrating comments, unneeded wrappers/guards) while skipping speculative low-ROI edge cases.
+  Not for assessing a selected pull request.
 ---
 
 # Review our own changes
@@ -12,35 +12,33 @@ A fresh reviewer checks our work against `reviewer.md` without this conversation
 
 ## Prepare the brief
 
-Identify the scope from the conversation and the user's request: repositories, committed ranges, uncommitted changes and other relevant files. Ask the user only when an ambiguity would change the scope.
+Identify the scope from the conversation and the user's request: repositories, committed ranges, uncommitted changes, or files. Ask the user only when ambiguity would change scope.
 
 Write the brief to a new file from `mktemp -t self-review-brief.XXXXXX`. Include only facts the reviewer needs:
+- For Git comparisons: absolute repo path, exact base and head SHAs, and any path filters.
+- For uncommitted changes: absolute repo path, `"uncommitted changes"`, exact comparison base SHA, and path filters.
+- For explicit paths or final write-ups: absolute file paths and the primary evidence cited (save chat-only drafts locally first).
+- Requirements with their source (ticket, contract, or user decision) and the intended behavior.
 
-- for each Git comparison, the absolute repository path, exact base and head commit SHAs, and any path filters
-- for uncommitted changes, the absolute repository path, "uncommitted changes", the exact comparison base SHA and any path filters
-- for explicit-path reviews, the absolute file or directory paths, which need not belong to a repository
-- for a final write-up, the path to the exact draft and the primary evidence it cites. Save the draft locally if it exists only in chat.
-- the requirements, each with its source, such as a ticket, a user decision or a contract
-- the intended behavior or decision and who will use the result
-
-Give the reviewer the work itself, including claims and evidence in a write-up under review. Leave out your separate conclusions, verification notes and conversation so the reviewer can assess it independently.
+Give the reviewer the work itself; omit your own conclusions, verification notes, and conversation so the review stays independent.
 
 ## Run the reviewer
 
-Run this from the current working directory and allow it up to 1800 seconds:
+Run from the current working directory:
 
 ```sh
-pi --no-session -p \
+reviewer=openai-codex/gpt-6.2-sol
+if [ "$PI_MODEL" = gpt-6.2-sol ]; then reviewer=openai-codex/gpt-6.2-astra; fi
+pi --no-session --model "$reviewer" --thinking medium -p \
   "Read <this skill's directory>/reviewer.md as your review guide and <brief file> as your brief. Review the changes described in the brief, following the review guide."
 ```
 
-Add `--model <provider/model>` or `--thinking <level>` only when the user asked for a specific model or effort level. A review usually takes 5 to 20 minutes. If the reviewer fails or returns no usable assessment, report why review is outstanding. Continue behavior checks, but do not call the change ready.
+Override `--model` or `--thinking` only if the user asked. If the reviewer fails or returns no usable output, report why review is outstanding and do not call the change ready.
 
 ## Assess the report
 
-Treat each item as a claim. Check it against the current code and the requirements before acting on it.
-
-- Fix items that are clearly right and within the agreed scope.
-- Bring the user decisions about scope or intended behavior, material disagreements and unresolved risks. Explain each with the concrete case. Handle routine cleanup yourself.
-
-After any later edit, rerun affected checks. A review finding does not automatically warrant a new test or harness. Apply the [test selection rule](../../AGENTS.md#checks). If the edit changes behavior, a contract or a design decision, have a fresh agent review the revised change. Do not repeat reviews for routine cleanup or to obtain a clean report.
+Treat every finding as a claim and verify it against current code and requirements before acting:
+- Fix findings that are clearly right and within agreed scope (including deleting agent-slop tests, noise comments, or dead wrappers).
+- Bring scope/product decisions, material disagreements, and unresolved risks to the user with the concrete case.
+- Rerun affected checks after edits. A review finding does not automatically justify adding a new test; add one only when the regression it prevents is worth maintaining.
+- Run a follow-up delta review **only** when follow-up edits change architecture, stateful/concurrency behavior, external contracts, or non-trivial logic. Skip delta re-review for straightforward localized fixes, test cleanup, comment removal, or formatting, and never loop reviews just to chase a clean report.
