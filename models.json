@@ -6,14 +6,7 @@
                     "contextWindow": 500000
                 }
             },
-            "models": [
-                {
-                    "id": "gpt-6.3-astra",
-                    "name": "GPT-6.3 Astra",
-                    "api": "openai-codex-responses",
-                    "reasoning": true
-                }
-            ]
+            "models": []
         }
     }
 }
