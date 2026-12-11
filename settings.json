@@ -1,10 +1,10 @@
 {
-  "lastChangelogVersion": "1.8.0",
+  "lastChangelogVersion": "1.9.1",
   "skills": [
     "user-skills"
   ],
   "defaultProvider": "openai-codex",
-  "defaultModel": "gpt-6.2-astra",
+  "defaultModel": "gpt-6.3-astra",
   "defaultThinkingLevel": "medium",
   "defaultTools": [
     "+codemode",
@@ -20,8 +20,8 @@
   "theme": "rose-pine-moon",
   "packages": [],
   "enabledModels": [
-    "openai-codex/gpt-6.2-astra",
-    "openai-codex/gpt-6.2-sol"
+    "openai-codex/gpt-6.2-sol",
+    "openai-codex/gpt-6.3-astra"
   ],
   "quietStartup": true,
   "steeringMode": "all",
@@ -38,5 +38,6 @@
     "cacheWarming": true,
     "compactionCosts": true,
     "reasoningDrops": true
-  }
+  },
+  "radiusIntroShown": true
 }

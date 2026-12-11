@@ -2,10 +2,18 @@
     "providers": {
         "openai-codex": {
             "modelOverrides": {
-                "gpt-6.2-astra": {
+                "gpt-6.3-astra": {
                     "contextWindow": 500000
                 }
-            }
+            },
+            "models": [
+                {
+                    "id": "gpt-6.3-astra",
+                    "name": "GPT-6.3 Astra",
+                    "api": "openai-codex-responses",
+                    "reasoning": true
+                }
+            ]
         }
     }
 }
