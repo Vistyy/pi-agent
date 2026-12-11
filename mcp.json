@@ -21,7 +21,7 @@
     },
     "browse": {
       "description": "Use Browse for requested actions in a paired personal browser. Stay in the intended tab and browser. If unavailable, do not switch to desktop control without asking.",
-      "command": "~/.local/bin/browse",
+      "command": "browse",
       "args": [
         "mcp"
       ]
