@@ -2,8 +2,7 @@
 name: verification
 description: >-
   Create a project-local live verification skill and feature map for an app, CLI, or service, or audit and resync an existing one against source and live runs.
-  Use via /skill:verification to build or maintain `.agents/skills/verify-<app>/`.
-disable-model-invocation: true
+  Use when building or maintaining `.agents/skills/verify-<app>/`.
 ---
 
 # Live verification skills (create and maintain)

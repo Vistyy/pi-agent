@@ -2,8 +2,7 @@
 name: formal-verification
 description: >-
   Create a project-local formal verification skill (model checker, SMT verifier, or property/mutation suite) or resync existing formal verification skills after code changes.
-  Use via /skill:formal-verification to add a new formal check or to audit whether existing models and harnesses still match the code.
-disable-model-invocation: true
+  Use when adding a new formal check or auditing whether existing models and harnesses still match the code.
 ---
 
 # Formal verification skills (create and maintain)

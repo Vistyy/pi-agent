@@ -2,8 +2,7 @@
 name: eval
 description: >-
   Evaluate how changes to agent instructions, prompts, or workflows affect agent behavior.
-  Use via /skill:eval when comparing instruction, skill, or workflow variants on real tasks.
-disable-model-invocation: true
+  Use when comparing instruction, skill, or workflow variants on real tasks.
 ---
 
 # Eval

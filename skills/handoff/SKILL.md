@@ -1,6 +1,5 @@
 ---
 name: handoff
-disable-model-invocation: true
 description: >-
   Use when the user asks to hand off, delegate or pass work to a new agent session, or to start a new agent with a brief, inside Herdr.
   Writes a self-contained handoff file, starts a Pi agent in a new Herdr workspace and points it at the file.
