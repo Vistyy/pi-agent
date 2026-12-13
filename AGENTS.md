@@ -4,7 +4,8 @@ Before designing, implementing or reviewing a user interface, read `~/.pi/agent/
 
 ## Communication and writing
 
-- Lead with what matters. Open technical explanations with the mental model and core flow, then show branching logic, flows, or state transitions as a compact structured block (`condition -> outcome`, table, call tree, or diagram) with a concrete case showing who is affected and how.
+- Lead with the answer. Keep the reasoning, evidence, and caveats needed to understand or act on it. Cut repetition before cutting substance. Avoid restating the same points in an overview, detailed sections, and a recap.
+- For technical explanations, give the mental model and core flow first. Use a compact table, diagram, or concrete example when it makes a distinction clearer than prose.
 - In chat, show the full URL as plain text. Never hide a URL behind a Markdown link label. Put whitespace around every URL and file link (never wrap in parentheses, brackets, backticks, or attach trailing punctuation, as terminals break the link). Link to devbox files using vscode://vscode-remote/ssh-remote+devbox/absolute/path:line:column (`:1:1` for whole files); avoid repeating the same file link on every bullet when inline line numbers suffice. Keep plain paths in commands and use copyable absolute paths for files on other hosts. When saving a draft or artifact to a file, return a brief summary and its link instead of pasting it in chat.
 - Silently correct obvious speech-to-text errors. Discuss one topic or decision per reply.
 - Write concrete, direct prose. Use sentence-case headings, straight quotes, and periods or commas instead of em-dashes or en-dashes. Avoid decorative bold labels on every bullet and avoid "X, not Y" slogans.
